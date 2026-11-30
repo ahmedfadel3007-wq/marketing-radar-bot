@@ -1,0 +1,26 @@
+{
+  "model": "claude-sonnet-5-5",
+  "language_instruction": "اكتب كل المخرجات بالعامية المصرية، وسيب أسامي المنصات والفيتشرز بالإنجليزي.",
+  "focus": "سوق السوشيال ميديا ماركتينج كله (مش براند معيّن)، مع تركيز خاص على الفاشون، في مصر والشرق الأوسط وعالمياً. المصادر بالعربي والإنجليزي.",
+  "platforms": ["Instagram", "Facebook / Meta Ads", "TikTok / TikTok Ads / TikTok Shop", "X", "LinkedIn", "Snapchat", "YouTube", "Threads", "Pinterest"],
+  "competitors": [
+    "Town Team",
+    "Concrete",
+    "Cottonil",
+    "Andora",
+    "Activ",
+    "DeFacto",
+    "LC Waikiki",
+    "Max Fashion",
+    "Zara",
+    "H&M",
+    "SHEIN",
+    "Namshi"
+  ],
+  "max_searches": {
+    "alerts": 6,
+    "daily": 15,
+    "weekly": 12
+  },
+  "send_alerts_only_if_new": true
+}
