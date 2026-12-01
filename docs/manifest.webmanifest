@@ -1,17 +1,27 @@
 {
-  "name": "رادار الماركتينج",
+  "id": "./",
+  "name": "رادار الماركتينج – Marketing Radar",
   "short_name": "رادار",
-  "description": "تنبيهات وتريندات وأفكار محتوى ورصد منافسين لسوق الفاشون والسوشيال ميديا",
+  "description": "تنبيهات وتريندات وأفكار ورصد منافسين وطلبات شغل ديزاين",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "launch_handler": { "client_mode": ["focus-existing", "auto"] },
+  "handle_links": "preferred",
   "background_color": "#4f46e5",
   "theme_color": "#4f46e5",
+  "categories": ["business", "productivity"],
   "icons": [
-    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
     { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "التنبيهات", "short_name": "التنبيهات", "url": "./#alerts", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "الأفكار", "short_name": "الأفكار", "url": "./#ideas", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "التريندات", "short_name": "التريندات", "url": "./#trends", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
   ]
 }
