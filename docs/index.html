@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>رادار الماركتينج</title>
+<meta name="description" content="تنبيهات وتريندات وأفكار محتوى ورصد منافسين لسوق الفاشون والسوشيال ميديا">
+<meta name="theme-color" content="#4f46e5">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="رادار الماركتينج">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{
+  --bg:#f6f7fb; --card:#fff; --text:#141826; --muted:#667085; --line:#e6e8ef;
+  --brand:#4f46e5; --brand-2:#7c3aed; --brand-soft:#eef0ff;
+  --red:#dc2626; --red-soft:#fdecec; --amber:#d97706; --amber-soft:#fff4e0; --green:#059669; --green-soft:#e6f7f0;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.05);
+  --radius:16px;
+  font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0d1017;--card:#161a24;--text:#e8eaf0;--muted:#98a2b3;--line:#262b38;--brand-soft:#232554;
+    --red-soft:#3a1717;--amber-soft:#3a2a10;--green-soft:#0f2e24;--shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text)}
+body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+a{color:var(--brand)}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
+  padding:calc(12px + env(safe-area-inset-top)) 16px 12px}
+.top{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
+.top img{width:34px;height:34px;border-radius:9px}
+.top h1{font-size:18px;margin:0;flex:1;line-height:1.2}
+.top small{display:block;font-size:12px;font-weight:400;opacity:.85}
+.icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font-size:15px}
+.icon-btn:active{transform:scale(.96)}
+.search{max-width:980px;margin:10px auto 0;position:relative}
+.search input{width:100%;border:0;border-radius:12px;padding:11px 40px 11px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.95);color:#141826}
+.search span{position:absolute;right:13px;top:50%;transform:translateY(-50%);opacity:.5}
+main{max-width:980px;margin:0 auto;padding:14px}
+nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--line);
+  display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 0;position:relative}
+nav button b{font-size:20px;font-weight:400;line-height:1}
+nav button.on{color:var(--brand);font-weight:700}
+nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;line-height:17px;padding:0 4px;font-weight:700}
+@media (min-width:900px){
+  nav{position:sticky;top:auto;bottom:auto;max-width:980px;margin:12px auto 0;border:1px solid var(--line);border-radius:14px}
+  body{padding-bottom:20px}
+}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{white-space:nowrap;border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:999px;padding:6px 12px;font-size:13px}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:14px 14px 12px;margin-bottom:10px;box-shadow:var(--shadow)}
+.card h3{margin:0 0 6px;font-size:16px;line-height:1.5}
+.card p{margin:6px 0;line-height:1.7;font-size:14.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:12px;color:var(--muted);margin-bottom:6px}
+.tag{border-radius:999px;padding:2px 9px;font-size:12px;background:var(--brand-soft);color:var(--brand);font-weight:600}
+.tag.red{background:var(--red-soft);color:var(--red)}
+.tag.amber{background:var(--amber-soft);color:var(--amber)}
+.tag.green{background:var(--green-soft);color:var(--green)}
+.tag.new{background:var(--red);color:#fff}
+.next{background:var(--brand-soft);border-radius:12px;padding:9px 11px;margin-top:8px;font-size:14px;line-height:1.7}
+.next b{color:var(--brand)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.link{font-size:13px;text-decoration:none;font-weight:600}
+.small-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:5px 10px;font-size:12.5px}
+.small-btn.done{background:var(--green-soft);color:var(--green);border-color:transparent}
+.quote{border-right:3px solid var(--brand);padding:2px 10px 2px 0;margin:8px 0;color:var(--text);font-size:14px;line-height:1.7}
+.label{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:22px;color:var(--brand)}
+.stat span{font-size:12px;color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}
+.section-title h2{font-size:16px;margin:0}
+.section-title button{background:none;border:0;color:var(--brand);font-size:13px;font-weight:700}
+.empty{text-align:center;color:var(--muted);padding:40px 10px;line-height:1.9}
+.score{letter-spacing:1px}
+pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-size:14.5px}
+.banner{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.7}
+.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.grid2{display:grid;grid-template-columns:1fr;gap:10px}
+@media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin-bottom:0}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <img src="icon-192.png" alt="">
+    <h1>رادار الماركتينج <small id="updated">بيحمّل…</small></h1>
+    <button class="icon-btn" id="notifBtn" title="الإشعارات">🔔</button>
+    <button class="icon-btn" id="refreshBtn" title="تحديث">⟳</button>
+  </div>
+  <div class="search"><span>🔍</span><input id="q" type="search" placeholder="ابحث في كل التقارير…" autocomplete="off"></div>
+</header>
+
+<nav id="nav"></nav>
+<main id="main"><div class="empty">بيحمّل…</div></main>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const TABS = [
+  {id:"home",   icon:"🏠", label:"الرئيسية"},
+  {id:"alerts", icon:"🔔", label:"التنبيهات"},
+  {id:"trends", icon:"📈", label:"التريندات"},
+  {id:"ideas",  icon:"💡", label:"الأفكار"},
+  {id:"moves",  icon:"👀", label:"المنافسين"},
+  {id:"weekly", icon:"📊", label:"الأسبوعي"},
+];
+const KEYS = {alerts:["time","title","link"], trends:["date","trend"], ideas:["date","idea"], moves:["date","brand","details"], weekly:["week"]};
+const LS = {
+  get(k, d){ try{ const v = localStorage.getItem(k); return v==null? d : JSON.parse(v);}catch(e){return d;} },
+  set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
+};
+let DATA = null, tab = location.hash.slice(1) || "home", filter = "الكل", query = "";
+let seen = new Set(LS.get("seen", []));
+let firstVisit = LS.get("seen", null) === null;
+const done = new Set(LS.get("doneIdeas", []));
+const $ = s => document.querySelector(s);
+
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function safeUrl(u){ u = String(u||"").trim(); return /^https?:\/\//i.test(u) ? u : ""; }
+function keyOf(t, x){ return t + "|" + (KEYS[t]||[]).map(c => x[c]||"").join("|"); }
+function cairoToday(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo"}).format(new Date()); }
+function host(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),1800); }
+
+function impTag(i){ const m={"عالية":"red","متوسطة":"amber","منخفضة":"green"}; return i? `<span class="tag ${m[i]||""}">${esc(i)}</span>`:""; }
+function stageTag(s){ const m={"صاعد":"green","في الذروة":"red","بيهدى":"amber"}; return s? `<span class="tag ${m[s]||""}">${esc(s)}</span>`:""; }
+function newTag(t,x){ return isNew(t,x)? `<span class="tag new">جديد</span>`:""; }
+function linkBtn(u){ const s=safeUrl(u); return s? `<a class="link" href="${esc(s)}" target="_blank" rel="noopener">🔗 ${esc(host(s)||"المصدر")}</a>`:""; }
+function nextBox(label, v){ return v? `<div class="next"><b>👉 ${label}:</b> ${esc(v)}</div>`:""; }
+function copyBtn(text, label){ return text? `<button class="small-btn" data-copy="${esc(text)}">📋 ${label}</button>`:""; }
+function isNew(t,x){ return !firstVisit && !seen.has(keyOf(t,x)); }
+
+function list(t){ return (DATA && Array.isArray(DATA[t]) ? DATA[t] : []).slice().reverse(); } // الأحدث الأول
+function matches(x){
+  if(!query) return true;
+  const q = query.toLowerCase();
+  return Object.values(x).some(v => String(v).toLowerCase().includes(q));
+}
+
+/* ---------- كروت ---------- */
+function cardAlert(x){
+  return `<div class="card">
+    <div class="meta">${newTag("alerts",x)}${impTag(x.importance)}<span class="tag">${esc(x.category)}</span><span>${esc(x.platform)}</span><span>· ${esc(x.time)}</span></div>
+    <h3>${esc(x.title)}</h3>
+    ${x.summary? `<p>${esc(x.summary)}</p>`:""}
+    ${nextBox("الخطوة الجاية", x.next)}
+    <div class="row">${linkBtn(x.link)}</div></div>`;
+}
+function cardTrend(x){
+  const n = parseInt(x.fashion,10);
+  const stars = n>0 && n<=5 ? "★".repeat(n)+"☆".repeat(5-n) : esc(x.fashion);
+  return `<div class="card">
+    <div class="meta">${newTag("trends",x)}${stageTag(x.stage)}${x.type?`<span class="tag">${esc(x.type)}</span>`:""}<span>${esc(x.platform)}</span><span>· ${esc(x.date)}</span></div>
+    <h3>${esc(x.trend)}</h3>
+    ${x.fashion?`<div class="meta">مناسب للفاشون: <span class="score" title="${esc(x.fashion)}/5">${stars}</span>${x.market?` · ${esc(x.market)}`:""}</div>`:""}
+    ${x.why? `<div class="label">ليه طالع</div><p>${esc(x.why)}</p>`:""}
+    ${nextBox("إزاي تستغله", x.how)}
+    <div class="row">${linkBtn(x.link)}</div></div>`;
+}
+function cardIdea(x){
+  const k = keyOf("ideas",x), isDone = done.has(k);
+  return `<div class="card">
+    <div class="meta">${newTag("ideas",x)}${x.format?`<span class="tag">${esc(x.format)}</span>`:""}${x.brand_type?`<span>${esc(x.brand_type)}</span>`:""}<span>· ${esc(x.date)}</span></div>
+    <h3>${esc(x.idea)}</h3>
+    ${x.trend?`<div class="meta">مبنية على: ${esc(x.trend)}</div>`:""}
+    ${x.hook? `<div class="label">🎬 الهوك</div><div class="quote">${esc(x.hook)}</div>`:""}
+    ${x.caption? `<div class="label">✍️ الكابشن</div><div class="quote">${esc(x.caption)}</div>`:""}
+    ${nextBox("الخطوة الجاية", x.next)}
+    ${x.priority? `<div class="meta" style="margin-top:8px">⏱️ ${esc(x.priority)}</div>`:""}
+    <div class="row">${copyBtn(x.hook,"انسخ الهوك")}${copyBtn(x.caption,"انسخ الكابشن")}
+      <button class="small-btn ${isDone?"done":""}" data-done="${esc(k)}">${isDone?"✅ اتنفذت":"☐ علّم إنها اتنفذت"}</button></div></div>`;
+}
+function cardMove(x){
+  return `<div class="card">
+    <div class="meta">${newTag("moves",x)}${x.move?`<span class="tag">${esc(x.move)}</span>`:""}<span>${esc(x.platform)}</span><span>· ${esc(x.date)}</span></div>
+    <h3>🏷️ ${esc(x.brand)}</h3>
+    ${x.details? `<p>${esc(x.details)}</p>`:""}
+    ${x.tactic? `<div class="label">التكتيك</div><p>${esc(x.tactic)}</p>`:""}
+    ${x.lesson? `<div class="label">📌 الدرس المستفاد</div><p>${esc(x.lesson)}</p>`:""}
+    ${nextBox("الرد المقترح", x.next)}
+    <div class="row">${linkBtn(x.link)}</div></div>`;
+}
+function cardWeekly(x){
+  const s = safeUrl(x.link);
+  return `<div class="card">
+    <div class="meta">${newTag("weekly",x)}<span class="tag">التقرير الأسبوعي</span></div>
+    <h3>📊 ${esc(x.week)}</h3>
+    ${x.summary? `<div class="label">الملخص التنفيذي</div><pre class="lines">${esc(x.summary)}</pre>`:""}
+    ${x.actions? `<div class="next"><b>✅ الخطوات الجاية:</b><pre class="lines">${esc(x.actions)}</pre></div>`:""}
+    ${s? `<div class="row"><a class="link" href="${esc(s)}" target="_blank" rel="noopener">📄 التقرير الكامل</a></div>`:""}</div>`;
+}
+const CARD = {alerts:cardAlert, trends:cardTrend, ideas:cardIdea, moves:cardMove, weekly:cardWeekly};
+
+/* ---------- صفحات ---------- */
+function chipsFor(t, items){
+  let opts = ["الكل"];
+  if(t==="alerts") opts = opts.concat(["عالية"], [...new Set(items.map(x=>x.category).filter(Boolean))]);
+  if(t==="trends") opts = opts.concat(["صاعد","في الذروة","فاشون 4+"]);
+  if(t==="ideas")  opts = opts.concat(["لسه","اتنفذت"]);
+  if(t==="moves")  opts = opts.concat([...new Set(items.map(x=>x.brand).filter(Boolean))]);
+  if(opts.length<2) return "";
+  return `<div class="chips">${opts.map(o=>`<button class="chip ${o===filter?"on":""}" data-filter="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+}
+function applyFilter(t, x){
+  if(filter==="الكل") return true;
+  if(t==="alerts") return filter==="عالية" ? x.importance==="عالية" : x.category===filter;
+  if(t==="trends") return filter==="فاشون 4+" ? parseInt(x.fashion,10)>=4 : x.stage===filter;
+  if(t==="ideas")  { const d = done.has(keyOf("ideas",x)); return filter==="اتنفذت" ? d : !d; }
+  if(t==="moves")  return x.brand===filter;
+  return true;
+}
+function renderList(t){
+  const all = list(t);
+  const items = all.filter(x=>applyFilter(t,x) && matches(x));
+  let html = chipsFor(t, all);
+  if(t==="moves" && DATA.competitors && DATA.competitors.length){
+    const active = DATA.competitors.filter(c=>String(c.active).trim()==="نعم").map(c=>c.brand);
+    html += `<div class="meta" style="margin-bottom:10px">بنتابع: ${active.map(esc).join(" · ")}</div>`;
+  }
+  if(!items.length){
+    html += `<div class="empty">${query||filter!=="الكل" ? "مفيش نتايج مطابقة 🔍" : "لسه مفيش حاجة هنا. أول ما البوت يلاقي جديد هيظهر هنا 👀"}</div>`;
+  } else {
+    html += items.slice(0, 200).map(CARD[t]).join("");
+  }
+  return html;
+}
+function renderHome(){
+  if(query) { // البحث في الرئيسية = بحث في كل حاجة
+    let html = "";
+    for(const t of ["alerts","trends","ideas","moves","weekly"]){
+      const r = list(t).filter(matches);
+      if(r.length){ html += `<div class="section-title"><h2>${TABS.find(x=>x.id===t).icon} ${TABS.find(x=>x.id===t).label} (${r.length})</h2></div>` + r.slice(0,20).map(CARD[t]).join(""); }
+    }
+    return html || `<div class="empty">مفيش نتايج مطابقة 🔍</div>`;
+  }
+  const today = cairoToday();
+  const cnt = t => list(t).filter(x => String(x.time||x.date||"").startsWith(today)).length;
+  let html = `<div class="stats">
+    <div class="stat"><b>${cnt("alerts")}</b><span>تنبيه النهارده</span></div>
+    <div class="stat"><b>${cnt("trends")}</b><span>تريند النهارده</span></div>
+    <div class="stat"><b>${cnt("ideas")}</b><span>فكرة النهارده</span></div>
+    <div class="stat"><b>${cnt("moves")}</b><span>حركة منافس</span></div></div>`;
+  const hi = list("alerts").filter(x=>x.importance==="عالية").slice(0,3);
+  const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${title}</h2><button data-go="${t}">الكل ←</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
+  html += sec("alerts","🔴 أهم التنبيهات", hi.length? hi : list("alerts").slice(0,3));
+  html += sec("trends","📈 آخر التريندات", list("trends").slice(0,4));
+  html += sec("ideas","💡 أفكار جاهزة للتنفيذ", list("ideas").filter(x=>!done.has(keyOf("ideas",x))).slice(0,4));
+  html += sec("moves","👀 حركة المنافسين", list("moves").slice(0,2));
+  html += sec("weekly","📊 آخر تقرير أسبوعي", list("weekly").slice(0,1));
+  if(!list("alerts").length && !list("trends").length) html += `<div class="empty">لسه مفيش بيانات. أول ما البوت يشتغل هتظهر هنا 👀</div>`;
+  return html;
+}
+function newCount(t){ return list(t).filter(x=>isNew(t,x)).length; }
+function renderNav(){
+  $("#nav").innerHTML = TABS.map(t=>{
+    const n = t.id==="home"? 0 : newCount(t.id);
+    return `<button class="${t.id===tab?"on":""}" data-tab="${t.id}"><b>${t.icon}</b>${t.label}${n?`<span class="dot">${n>99?"99+":n}</span>`:""}</button>`;
+  }).join("");
+}
+function render(){
+  renderNav();
+  if(!DATA){ return; }
+  let html = "";
+  if(!("Notification" in window) || Notification.permission!=="granted"){
+    if(!LS.get("hideBanner", false))
+      html += `<div class="banner">🔔 الإشعارات الفورية بتوصل على ديسكورد. هنا بيظهر إشعار لما يكون التطبيق مفتوح، دوس 🔔 فوق عشان تفعّله. <button class="small-btn" data-hidebanner>تمام</button></div>`;
+  }
+  html += tab==="home" ? renderHome() : renderList(tab);
+  $("#main").innerHTML = html;
+}
+function markTabSeen(t){
+  const ts = t==="home" ? [] : [t];
+  let changed = false;
+  for(const tt of ts) for(const x of list(tt)){ const k = keyOf(tt,x); if(!seen.has(k)){ seen.add(k); changed = true; } }
+  if(changed) LS.set("seen", [...seen].slice(-6000));
+}
+
+/* ---------- تحميل البيانات ---------- */
+async function load(manual){
+  try{
+    const r = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
+    if(!r.ok) throw new Error(r.status);
+    const d = await r.json();
+    const before = DATA;
+    DATA = d;
+    $("#updated").textContent = d.updated ? "آخر تحديث: " + d.updated : "";
+    if(firstVisit){ // أول مرة: كل اللي موجود يعتبر متشاف
+      for(const t of Object.keys(KEYS)) for(const x of list(t)) seen.add(keyOf(t,x));
+      LS.set("seen", [...seen]); firstVisit = false;
+    } else if(before){ notifyNew(before); }
+    render();
+    if(manual) toast("اتحدّث ✓");
+  }catch(e){
+    if(!DATA){
+      $("#main").innerHTML = `<div class="empty">لسه البيانات بتتجهز ⏳<br>البوت بيحدّثها كل 20 دقيقة، جرّب كمان شوية.</div>`;
+      $("#updated").textContent = "";
+    } else if(manual) toast("مفيش نت، بعرض آخر نسخة");
+  }
+}
+function notifyNew(before){
+  const oldKeys = new Set();
+  for(const t of Object.keys(KEYS)) for(const x of (before[t]||[])) oldKeys.add(keyOf(t,x));
+  const fresh = [];
+  for(const t of Object.keys(KEYS)) for(const x of list(t)) if(!oldKeys.has(keyOf(t,x))) fresh.push([t,x]);
+  if(!fresh.length) return;
+  toast(`🔔 ${fresh.length} جديد`);
+  if("Notification" in window && Notification.permission==="granted"){
+    const [t,x] = fresh[0];
+    const title = x.title || x.trend || x.idea || (x.brand? x.brand+" — "+(x.move||"") : "") || ("التقرير الأسبوعي " + (x.week||""));
+    const body = fresh.length>1 ? `و ${fresh.length-1} حاجة تانية جديدة` : (x.summary || x.how || x.hook || x.details || "");
+    navigator.serviceWorker?.ready.then(reg => reg.showNotification("رادار الماركتينج: " + title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"radar", data:{tab:t}}))
+      .catch(()=>{ try{ new Notification(title,{body}); }catch(e){} });
+  }
+}
+
+/* ---------- أحداث ---------- */
+document.addEventListener("click", e=>{
+  const b = e.target.closest("button"); if(!b) return;
+  if(b.dataset.tab){ markTabSeen(tab); tab = b.dataset.tab; filter = "الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
+  else if(b.dataset.go){ markTabSeen(tab); tab = b.dataset.go; filter="الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
+  else if(b.dataset.filter){ filter = b.dataset.filter; render(); }
+  else if(b.dataset.copy){ navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast("اتنسخ ✓")).catch(()=>toast("مقدرتش أنسخ")); }
+  else if(b.dataset.done){ const k=b.dataset.done; done.has(k)? done.delete(k) : done.add(k); LS.set("doneIdeas",[...done]); render(); }
+  else if(b.hasAttribute("data-hidebanner")){ LS.set("hideBanner", true); render(); }
+});
+$("#refreshBtn").onclick = ()=>load(true);
+$("#notifBtn").onclick = async ()=>{
+  if(!("Notification" in window)){ toast("الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔"); return; }
+  const p = await Notification.requestPermission();
+  toast(p==="granted" ? "الإشعارات اتفعّلت ✓" : "الإشعارات مقفولة من إعدادات المتصفح");
+  render();
+};
+let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt=setTimeout(()=>{ query = e.target.value.trim(); render(); },150); });
+window.addEventListener("hashchange", ()=>{ const h = location.hash.slice(1); if(h && h!==tab && TABS.some(t=>t.id===h)){ tab=h; filter="الكل"; render(); }});
+document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") load(false); });
+if(!TABS.some(t=>t.id===tab)) tab = "home";
+renderNav();
+load(false).then(()=>markTabSeen(tab));
+setInterval(()=>load(false), 5*60*1000);
+if("serviceWorker" in navigator){ navigator.serviceWorker.register("sw.js").catch(()=>{}); }
+</script>
+</body>
+</html>
