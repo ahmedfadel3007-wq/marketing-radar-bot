@@ -8,7 +8,7 @@
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="رادار الماركتينج">
+<meta name="apple-mobile-web-app-title" content="رادار">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="favicon.png">
@@ -66,7 +66,7 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--
 @keyframes radar-found{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.radar .sweep{animation-duration:12s}}
 .search{max-width:980px;margin:10px auto 0;position:relative}
-.search input{width:100%;border:0;border-radius:12px;padding-block:11px;padding-inline:40px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.95);color:#141826}
+.search input{width:100%;border:0;border-radius:12px;padding-block:11px;padding-inline:40px 14px;font:inherit;font-size:16px;background:rgba(255,255,255,.95);color:#141826}
 .search span{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);opacity:.5}
 main{max-width:980px;margin:0 auto;padding:14px}
 /* الشريط اللي تحت: التابات + سطر التنفيذ */
@@ -120,6 +120,48 @@ pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-si
 .lang-btn{font-weight:800;font-size:13px;letter-spacing:.3px}
 /* محتوى البوت عربي: كل فقرة تاخد اتجاهها لوحدها حتى في الوضع الإنجليزي */
 .card h3,.card p,.quote,pre.lines{unicode-bidi:plaintext;text-align:start}
+.card{position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.card .meta:first-child{padding-inline-end:38px}
+.card.flash{animation:flash 1.6s ease-out 2}
+@keyframes flash{0%{box-shadow:0 0 0 3px var(--brand)}100%{box-shadow:var(--shadow)}}
+.more{position:absolute;top:9px;inset-inline-end:9px;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--muted);font-size:15px;line-height:1;display:grid;place-items:center}
+/* شيت المشاركة: بيطلع من تحت على الموبايل، وفي النص على اللاب */
+.sheet-bg{position:fixed;inset:0;z-index:40;background:rgba(8,10,18,.55);display:flex;align-items:flex-end;justify-content:center;opacity:0;transition:opacity .2s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.sheet-bg.show{opacity:1}
+.sheet-bg[hidden]{display:none}
+.sheet{background:var(--card);color:var(--text);width:100%;max-width:520px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;
+  padding:8px 16px calc(16px + env(safe-area-inset-bottom));transform:translateY(100%);transition:transform .25s ease-out}
+.sheet-bg.show .sheet{transform:none}
+@media (min-width:700px){.sheet-bg{align-items:center}.sheet{border-radius:22px;padding-bottom:16px}}
+.grip{width:42px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 12px}
+.sheet h4{margin:0 0 4px;font-size:15.5px;line-height:1.55;unicode-bidi:plaintext;text-align:start}
+.sheet .src{font-size:12px;color:var(--muted);margin-bottom:14px}
+.act{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;border:0;background:var(--bg);color:var(--text);border-radius:14px;padding:12px 14px;font:inherit;font-size:15px;font-weight:600;margin-bottom:8px;text-decoration:none;text-align:start}
+.act i{font-style:normal;font-size:20px;width:26px;text-align:center;flex:none}
+.act.primary{background:var(--brand);color:#fff}
+.sheet .sub{font-size:12px;color:var(--muted);font-weight:700;margin:14px 2px 8px}
+.share-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px 4px}
+.share-grid button{display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--text);font:inherit;font-size:11.5px;padding:4px 0}
+.share-grid i{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;font-weight:800}
+.act.cancel{justify-content:center;margin:12px 0 0;color:var(--muted)}
+.hint{background:var(--brand-soft);color:var(--text);border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.8;margin-bottom:8px}
+/* ظبط الموبايل */
+html{-webkit-text-size-adjust:100%}
+body{overscroll-behavior-y:none}
+button,a{-webkit-tap-highlight-color:transparent}
+@media (max-width:420px){
+  header{padding-inline:12px}
+  .top{gap:8px}
+  .top h1{font-size:16px}
+  .top small{font-size:11px}
+  .icon-btn{height:38px;min-width:38px;padding:0 8px}
+  main{padding:12px 10px}
+  .stats{gap:6px}.stat{padding:9px 4px;border-radius:12px}.stat b{font-size:20px}.stat span{font-size:11px;line-height:1.4;display:block}
+  .card{padding:12px 12px 10px}
+  .card p,pre.lines{font-size:14.5px}
+  nav button{font-size:10.5px}
+}
+@media (min-width:900px){ main{padding:20px 14px} .card h3{font-size:17px} }
 .grid2{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin-bottom:0}}
 </style>
@@ -147,6 +189,7 @@ try{var _t=JSON.parse(localStorage.getItem("theme"));document.documentElement.da
 </div>
 <main id="main"><div class="empty" id="boot">بيحمّل…</div></main>
 <div class="toast" id="toast"></div>
+<div class="sheet-bg" id="sheetBg" hidden><div class="sheet" id="sheet" role="dialog" aria-modal="true"></div></div>
 
 <script>
 "use strict";
@@ -186,7 +229,17 @@ const EN = {
   "التطبيق مقفول":"App is locked", "اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.":"Enter the password once and this device will remember it.",
   "الباسورد غلط، جرّب تاني":"Wrong password, try again", "الباسورد":"Password", "افتح":"Unlock", "بيفتح…":"Unlocking…",
   "اتنسخ ✓":"Copied ✓", "مقدرتش أنسخ":"Couldn't copy", "الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔":"This device doesn't support notifications. Use Discord 🔔",
-  "الإشعارات اتفعّلت ✓":"Notifications on ✓", "الوضع الليلي":"Dark mode", "الوضع النهاري":"Light mode", "الإشعارات مقفولة من إعدادات المتصفح":"Notifications are blocked in your browser settings",
+  "الإشعارات اتفعّلت ✓":"Notifications on ✓",
+  "مشاركة":"Share", "🌐 افتح المصدر في البراوزر":"🌐 Open source in browser", "شارك بأي تطبيق":"Share with any app",
+  "ابعته على":"Send via", "واتساب":"WhatsApp", "تليجرام":"Telegram", "إيميل":"Email", "أوتلوك":"Outlook", "إنستجرام":"Instagram",
+  "انسخ اللينك":"Copy link", "إلغاء":"Cancel", "📲 نزّل التطبيق على شاشتك":"📲 Install the app on your screen",
+  "اتنسخ — الصقه في رسالة إنستجرام":"Copied — paste it in an Instagram message",
+  "📲 نزّل التطبيق على شاشتك عشان يفتح زي أي أبلكيشن، واللينكات اللي بتتبعت تفتح فيه على طول.":"📲 Install the app on your screen so it opens like any app, and shared links open right in it.",
+  "نزّله":"Install", "مش دلوقتي":"Not now",
+  "على الآيفون: من سفاري دوس على زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».":"On iPhone: in Safari tap Share ⬆️ then “Add to Home Screen”.",
+  "على الماك: من سفاري اختار File ← Add to Dock، أو من كروم دوس على أيقونة التثبيت في شريط العنوان.":"On Mac: in Safari choose File → Add to Dock, or in Chrome click the install icon in the address bar.",
+  "من قايمة البراوزر (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».":"From the browser menu (⋮) choose “Install app” or “Add to Home screen”.",
+  "التطبيق اتنزّل ✓":"App installed ✓", "المصدر:":"Source:", "افتحه في رادار الماركتينج:":"Open it in Marketing Radar:", "الوضع الليلي":"Dark mode", "الوضع النهاري":"Light mode", "الإشعارات مقفولة من إعدادات المتصفح":"Notifications are blocked in your browser settings",
 };
 const T = s => (LANG === "en" && EN[s] != null) ? EN[s] : s;
 const TN = (n, kind) => LANG === "en"
@@ -216,7 +269,8 @@ const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v==null? d : JSON.parse(v);}catch(e){return d;} },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
 };
-let DATA = null, tab = location.hash.slice(1) || "home", filter = "الكل", query = "";
+let DATA = null, tab = location.hash.slice(1).split("/")[0] || "home", filter = "الكل", query = "";
+let pendingItem = decodeURIComponent(location.hash.slice(1).split("/")[1] || "");
 let seen = new Set(LS.get("seen", []));
 let firstVisit = LS.get("seen", null) === null;
 const done = new Set(LS.get("doneIdeas", []));
@@ -296,7 +350,84 @@ function cardWeekly(x){
     ${x.actions? `<div class="next"><b>${T("✅ الخطوات الجاية:")}</b><pre class="lines">${esc(x.actions)}</pre></div>`:""}
     ${s? `<div class="row"><a class="link" href="${esc(s)}" target="_blank" rel="noopener">${T("📄 التقرير الكامل")}</a></div>`:""}</div>`;
 }
-const CARD = {alerts:cardAlert, trends:cardTrend, ideas:cardIdea, moves:cardMove, weekly:cardWeekly};
+function idOf(t, x){ let h = 2166136261; const s = keyOf(t, x); for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h>>>0).toString(36); }
+const wrapCard = (t, fn) => x => fn(x).replace('<div class="card">',
+  `<div class="card" data-t="${t}" data-id="${idOf(t,x)}"><button class="more" data-sheet aria-label="${T("مشاركة")}" title="${T("مشاركة")}">⤴</button>`);
+const CARD = {alerts:wrapCard("alerts",cardAlert), trends:wrapCard("trends",cardTrend), ideas:wrapCard("ideas",cardIdea), moves:wrapCard("moves",cardMove), weekly:wrapCard("weekly",cardWeekly)};
+function findItem(t, id){ return list(t).find(x => idOf(t,x) === id); }
+function itemTitle(x){ return x.title || x.trend || x.idea || (x.brand ? x.brand + (x.move ? " — " + x.move : "") : "") || (T("التقرير الأسبوعي") + " " + (x.week||"")); }
+function itemText(x){ return x.summary || x.why || x.how || x.hook || x.details || ""; }
+function deepLink(t, id){ return location.origin + location.pathname + "#" + t + "/" + id; }
+function focusPending(){
+  if(!pendingItem || !DATA) return;
+  const el = document.querySelector(`.card[data-id="${CSS.escape(pendingItem)}"]`);
+  if(!el) return;
+  pendingItem = "";
+  setTimeout(()=>{ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"), 3400); }, 120);
+}
+/* ---------- شيت الفتح والمشاركة ---------- */
+const STANDALONE = matchMedia("(display-mode: standalone)").matches || navigator.standalone === true;
+const IOS = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+const MAC = !IOS && /Macintosh/.test(navigator.userAgent);
+let installEvt = null, SHARE = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if(DATA) render(); });
+window.addEventListener("appinstalled", () => { installEvt = null; LS.set("hideInstall", true); toast(T("التطبيق اتنزّل ✓")); });
+function canInstall(){ return !STANDALONE; }
+function openSheet(html){
+  const bg = $("#sheetBg"); $("#sheet").innerHTML = '<div class="grip"></div>' + html;
+  bg.hidden = false; requestAnimationFrame(()=>bg.classList.add("show"));
+  document.body.style.overflow = "hidden";
+}
+function closeSheet(){
+  const bg = $("#sheetBg"); bg.classList.remove("show"); document.body.style.overflow = "";
+  setTimeout(()=>{ bg.hidden = true; }, 220);
+}
+function openItemSheet(t, id){
+  const x = findItem(t, id); if(!x) return;
+  const src = safeUrl(x.link), url = deepLink(t, id), title = itemTitle(x);
+  const body = itemText(x);
+  const text = title + (body ? "\n\n" + (body.length > 280 ? body.slice(0, 277) + "…" : body) : "") + (src ? "\n\n" + T("المصدر:") + " " + src : "");
+  SHARE = {title, text, url};
+  const S = (k, icon, bg, label) => `<button data-share="${k}"><i style="background:${bg}">${icon}</i>${label}</button>`;
+  openSheet(`
+    <h4>${esc(title)}</h4>
+    <div class="src">${esc(T(TABS.find(z=>z.id===t).label))}${src ? " · " + esc(host(src)) : ""}</div>
+    ${src ? `<a class="act primary" href="${esc(src)}" target="_blank" rel="noopener" data-close><i>🌐</i>${T("🌐 افتح المصدر في البراوزر").replace("🌐 ","")}</a>` : ""}
+    ${navigator.share ? `<button class="act" data-share="native"><i>📤</i>${T("شارك بأي تطبيق")}</button>` : ""}
+    <div class="sub">${T("ابعته على")}</div>
+    <div class="share-grid">
+      ${S("whatsapp","💬","#25D366",T("واتساب"))}${S("telegram","✈️","#229ED9",T("تليجرام"))}${S("email","✉️","#64748B",T("إيميل"))}${S("outlook","📧","#0F6CBD",T("أوتلوك"))}
+      ${S("x","𝕏","#111111","X")}${S("instagram","📷","linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)",T("إنستجرام"))}${S("copy","🔗","#4F46E5",T("انسخ اللينك"))}${navigator.share ? S("native","⋯","#94A3B8","AirDrop / …") : ""}
+    </div>
+    ${canInstall() ? `<button class="act" data-install style="margin-top:14px"><i>📲</i>${T("📲 نزّل التطبيق على شاشتك").replace("📲 ","")}</button>` : ""}
+    <button class="act cancel" data-close>${T("إلغاء")}</button>`);
+}
+function doShare(kind){
+  if(!SHARE) return;
+  const {title, text, url} = SHARE, full = text + "\n\n" + T("افتحه في رادار الماركتينج:") + " " + url;
+  const go = u => window.open(u, "_blank", "noopener");
+  const E = encodeURIComponent;
+  if(kind === "native"){ navigator.share({title, text, url}).then(closeSheet).catch(()=>{}); return; }
+  if(kind === "whatsapp") go("https://wa.me/?text=" + E(full));
+  else if(kind === "telegram") go("https://t.me/share/url?url=" + E(url) + "&text=" + E(text));
+  else if(kind === "email") location.href = "mailto:?subject=" + E(title) + "&body=" + E(full);
+  else if(kind === "outlook") go("https://outlook.office.com/mail/deeplink/compose?subject=" + E(title) + "&body=" + E(full));
+  else if(kind === "x") go("https://twitter.com/intent/tweet?text=" + E(title) + "&url=" + E(url));
+  else if(kind === "instagram"){
+    if(navigator.share){ navigator.share({title, text, url}).then(closeSheet).catch(()=>{}); return; }
+    navigator.clipboard?.writeText(full).then(()=>toast(T("اتنسخ — الصقه في رسالة إنستجرام")));
+    go("https://www.instagram.com/direct/inbox/");
+  }
+  else if(kind === "copy"){ navigator.clipboard?.writeText(url).then(()=>toast(T("اتنسخ ✓"))).catch(()=>toast(T("مقدرتش أنسخ"))); }
+  closeSheet();
+}
+async function doInstall(){
+  if(installEvt){ installEvt.prompt(); const r = await installEvt.userChoice.catch(()=>null); installEvt = null; closeSheet(); if(r && r.outcome === "accepted") LS.set("hideInstall", true); return; }
+  const how = IOS ? "على الآيفون: من سفاري دوس على زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية»."
+    : MAC ? "على الماك: من سفاري اختار File ← Add to Dock، أو من كروم دوس على أيقونة التثبيت في شريط العنوان."
+    : "من قايمة البراوزر (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».";
+  openSheet(`<h4>${T("📲 نزّل التطبيق على شاشتك")}</h4><div class="hint">${T(how)}</div><button class="act cancel" data-close>${T("تمام")}</button>`);
+}
 
 /* ---------- صفحات ---------- */
 function chipsFor(t, items){
@@ -372,8 +503,11 @@ function render(){
     if(!LS.get("hideBanner", false))
       html += `<div class="banner">${T("🔔 الإشعارات الفورية بتوصل على ديسكورد. هنا بيظهر إشعار لما يكون التطبيق مفتوح، دوس 🔔 فوق عشان تفعّله.")} <button class="small-btn" data-hidebanner>${T("تمام")}</button></div>`;
   }
+  if(canInstall() && !LS.get("hideInstall", false) && tab === "home" && !query)
+    html += `<div class="banner" style="background:var(--brand-soft);color:var(--text)">${T("📲 نزّل التطبيق على شاشتك عشان يفتح زي أي أبلكيشن، واللينكات اللي بتتبعت تفتح فيه على طول.")} <button class="small-btn" data-install>${T("نزّله")}</button> <button class="small-btn" data-hideinstall>${T("مش دلوقتي")}</button></div>`;
   html += tab==="home" ? renderHome() : renderList(tab);
   $("#main").innerHTML = html;
+  focusPending();
 }
 function markTabSeen(t){
   const ts = t==="home" ? [] : [t];
@@ -434,7 +568,7 @@ function showLock(wrong){
     <span>${T("اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.")}</span>
     ${wrong ? '<span style="color:#f87171">' + T("الباسورد غلط، جرّب تاني") + '</span>' : ''}
     <input id="pwInput" type="password" autocomplete="current-password" placeholder="${T("الباسورد")}"
-      style="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:center">
+      style="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;text-align:center">
     <button type="submit" style="padding:12px;border-radius:12px;border:0;background:#6366f1;color:#fff;font:inherit;font-weight:700;cursor:pointer">${T("افتح")}</button>
   </form>`;
   $("#lockForm").onsubmit = ev => { ev.preventDefault(); const v = $("#pwInput").value; if(!v) return;
@@ -460,7 +594,18 @@ function notifyNew(before){
 
 /* ---------- أحداث ---------- */
 document.addEventListener("click", e=>{
-  const b = e.target.closest("button"); if(!b) return;
+  if(e.target.closest("[data-close]")){ closeSheet(); if(e.target.closest("a")) return; return; }
+  if(e.target.id === "sheetBg"){ closeSheet(); return; }
+  const b = e.target.closest("button");
+  if(!b){ // دوسة على الكارت نفسه = افتح شيت الفتح والمشاركة
+    const c = e.target.closest(".card[data-id]");
+    if(c && !e.target.closest("a") && !String(getSelection()||"")) openItemSheet(c.dataset.t, c.dataset.id);
+    return;
+  }
+  if(b.hasAttribute("data-sheet")){ const c = b.closest(".card[data-id]"); if(c) openItemSheet(c.dataset.t, c.dataset.id); return; }
+  if(b.dataset.share){ doShare(b.dataset.share); return; }
+  if(b.hasAttribute("data-install")){ doInstall(); return; }
+  if(b.hasAttribute("data-hideinstall")){ LS.set("hideInstall", true); render(); return; }
   if(b.dataset.tab){ markTabSeen(tab); tab = b.dataset.tab; filter = "الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
   else if(b.dataset.go){ markTabSeen(tab); tab = b.dataset.go; filter="الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
   else if(b.dataset.filter){ filter = b.dataset.filter; render(); }
@@ -497,7 +642,15 @@ $("#langBtn").onclick = ()=>{
   toast(LANG === "en" ? "English ✓" : "عربي ✓");
 };
 let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt=setTimeout(()=>{ query = e.target.value.trim(); render(); },150); });
-window.addEventListener("hashchange", ()=>{ const h = location.hash.slice(1); if(h && h!==tab && TABS.some(t=>t.id===h)){ tab=h; filter="الكل"; render(); }});
+function routeFromHash(){
+  const [h, id] = location.hash.slice(1).split("/");
+  if(id) pendingItem = decodeURIComponent(id);
+  if(h && TABS.some(t=>t.id===h) && (h!==tab || id)){ tab=h; filter="الكل"; query=""; $("#q").value=""; render(); }
+}
+window.addEventListener("hashchange", routeFromHash);
+document.addEventListener("keydown", e=>{ if(e.key === "Escape" && !$("#sheetBg").hidden) closeSheet(); });
+// لو التطبيق متثبت واتفتح من لينك متبعت: يفتح على الإعلان نفسه
+if("launchQueue" in window) window.launchQueue.setConsumer(p => { try{ const u = new URL(p.targetURL); if(u.hash && u.hash !== location.hash) location.hash = u.hash; }catch(e){} });
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") load(false); });
 if(!TABS.some(t=>t.id===tab)) tab = "home";
 applyLang();
