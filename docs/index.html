@@ -22,13 +22,14 @@
   --radius:16px;
   font-family:-apple-system,BlinkMacSystemFont,"SF Arabic","Segoe UI","Noto Sans Arabic",Tahoma,sans-serif;
 }
-@media (prefers-color-scheme:dark){
-  :root{--bg:#0d1017;--card:#161a24;--text:#e8eaf0;--muted:#98a2b3;--line:#262b38;--brand-soft:#232554;
-    --red-soft:#3a1717;--amber-soft:#3a2a10;--green-soft:#0f2e24;--shadow:none}
-}
+/* الوضع الليلي: بيتفعّل من زرار 🌙 فوق (أو تلقائي حسب الجهاز أول مرة) */
+:root[data-theme="dark"]{--bg:#0d1017;--card:#161a24;--text:#e8eaf0;--muted:#98a2b3;--line:#262b38;--brand-soft:#232554;
+  --red-soft:#3a1717;--amber-soft:#3a2a10;--green-soft:#0f2e24;--shadow:none;color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+html,body,.card,.stat,.chip,.dock,.small-btn{transition:background-color .25s,border-color .25s,color .25s}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--text)}
-body{min-height:100vh;padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+body{min-height:100vh;padding-bottom:calc(94px + env(safe-area-inset-bottom))}
 a{color:var(--brand)}
 button{font:inherit;cursor:pointer}
 header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;
@@ -65,17 +66,21 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--
 @keyframes radar-found{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.radar .sweep{animation-duration:12s}}
 .search{max-width:980px;margin:10px auto 0;position:relative}
-.search input{width:100%;border:0;border-radius:12px;padding:11px 40px 11px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.95);color:#141826}
-.search span{position:absolute;right:13px;top:50%;transform:translateY(-50%);opacity:.5}
+.search input{width:100%;border:0;border-radius:12px;padding-block:11px;padding-inline:40px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.95);color:#141826}
+.search span{position:absolute;inset-inline-start:13px;top:50%;transform:translateY(-50%);opacity:.5}
 main{max-width:980px;margin:0 auto;padding:14px}
-nav{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--line);
-  display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+/* الشريط اللي تحت: التابات + سطر التنفيذ */
+.dock{position:fixed;bottom:0;left:0;right:0;z-index:10;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav{display:flex;justify-content:space-around;padding:6px 4px 2px}
+.credit{direction:ltr;text-align:center;font-size:10.5px;color:var(--muted);padding:1px 0 5px;letter-spacing:.3px}
+.credit b{color:var(--brand);font-weight:700}
+.credit sup{font-size:8px;margin-inline-start:1px}
 nav button{flex:1;background:none;border:0;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;padding:4px 0;position:relative}
 nav button b{font-size:20px;font-weight:400;line-height:1}
 nav button.on{color:var(--brand);font-weight:700}
 nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;line-height:17px;padding:0 4px;font-weight:700}
 @media (min-width:900px){
-  nav{position:sticky;top:auto;bottom:auto;max-width:980px;margin:12px auto 0;border:1px solid var(--line);border-radius:14px}
+  .dock{position:sticky;top:auto;bottom:auto;max-width:980px;margin:12px auto 0;border:1px solid var(--line);border-radius:14px}
   body{padding-bottom:20px}
 }
 .chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
@@ -97,7 +102,7 @@ nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17p
 .link{font-size:13px;text-decoration:none;font-weight:600}
 .small-btn{border:1px solid var(--line);background:var(--card);color:var(--text);border-radius:10px;padding:5px 10px;font-size:12.5px}
 .small-btn.done{background:var(--green-soft);color:var(--green);border-color:transparent}
-.quote{border-right:3px solid var(--brand);padding:2px 10px 2px 0;margin:8px 0;color:var(--text);font-size:14px;line-height:1.7}
+.quote{border-inline-start:3px solid var(--brand);padding-block:2px;padding-inline:10px 0;margin:8px 0;color:var(--text);font-size:14px;line-height:1.7}
 .label{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}
@@ -110,11 +115,17 @@ nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17p
 .score{letter-spacing:1px}
 pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-size:14.5px}
 .banner{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.7}
-.toast{position:fixed;bottom:calc(86px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;bottom:calc(104px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
+.lang-btn{font-weight:800;font-size:13px;letter-spacing:.3px}
+/* محتوى البوت عربي: كل فقرة تاخد اتجاهها لوحدها حتى في الوضع الإنجليزي */
+.card h3,.card p,.quote,pre.lines{unicode-bidi:plaintext;text-align:start}
 .grid2{display:grid;grid-template-columns:1fr;gap:10px}
 @media (min-width:760px){.grid2{grid-template-columns:1fr 1fr}.grid2 .card{margin-bottom:0}}
 </style>
+<script>
+try{var _t=JSON.parse(localStorage.getItem("theme"));document.documentElement.dataset.theme=(_t==="dark"||_t==="light")?_t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}
+</script>
 </head>
 <body>
 <header>
@@ -122,14 +133,19 @@ pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-si
     <button class="radar" id="radarBtn" title="دوس على الرادار عشان يدوّر على الجديد" aria-label="تحديث">
       <span class="rings"></span><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="core"></span>
     </button>
-    <h1>رادار الماركتينج <small id="updated">بيحمّل…</small></h1>
+    <h1><span id="appTitle">رادار الماركتينج</span> <small id="updated">بيحمّل…</small></h1>
+    <button class="icon-btn" id="themeBtn" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
+    <button class="icon-btn lang-btn" id="langBtn" title="English" aria-label="English">EN</button>
     <button class="icon-btn" id="notifBtn" title="الإشعارات">🔔</button>
   </div>
   <div class="search"><span>🔍</span><input id="q" type="search" placeholder="ابحث في كل التقارير…" autocomplete="off"></div>
 </header>
 
-<nav id="nav"></nav>
-<main id="main"><div class="empty">بيحمّل…</div></main>
+<div class="dock">
+  <nav id="nav"></nav>
+  <div class="credit">Developed by <b>Eng. Ahmed Fadel</b><sup>®</sup></div>
+</div>
+<main id="main"><div class="empty" id="boot">بيحمّل…</div></main>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -142,6 +158,59 @@ const TABS = [
   {id:"moves",  icon:"👀", label:"المنافسين"},
   {id:"weekly", icon:"📊", label:"الأسبوعي"},
 ];
+/* ---------- اللغة: عربي / English ---------- */
+let LANG = (()=>{ try{ return JSON.parse(localStorage.getItem("lang")) === "en" ? "en" : "ar"; }catch(e){ return "ar"; } })();
+const EN = {
+  "رادار الماركتينج":"Marketing Radar", "بيحمّل…":"Loading…", "ابحث في كل التقارير…":"Search all reports…",
+  "دوس على الرادار عشان يدوّر على الجديد":"Tap the radar to scan for new items", "تحديث":"Refresh", "الإشعارات":"Notifications",
+  "الرئيسية":"Home", "التنبيهات":"Alerts", "التريندات":"Trends", "الأفكار":"Ideas", "المنافسين":"Competitors", "الأسبوعي":"Weekly",
+  "جديد":"New", "المصدر":"Source", "الخطوة الجاية":"Next step", "مناسب للفاشون":"Fashion fit", "ليه طالع":"Why it's rising",
+  "إزاي تستغله":"How to use it", "مبنية على":"Based on", "🎬 الهوك":"🎬 Hook", "✍️ الكابشن":"✍️ Caption",
+  "انسخ الهوك":"Copy hook", "انسخ الكابشن":"Copy caption", "✅ اتنفذت":"✅ Done", "☐ علّم إنها اتنفذت":"☐ Mark as done",
+  "التكتيك":"Tactic", "📌 الدرس المستفاد":"📌 Takeaway", "الرد المقترح":"Suggested response", "التقرير الأسبوعي":"Weekly report",
+  "الملخص التنفيذي":"Executive summary", "✅ الخطوات الجاية:":"✅ Next steps:", "📄 التقرير الكامل":"📄 Full report",
+  "الكل":"All", "عالية":"High", "متوسطة":"Medium", "منخفضة":"Low", "صاعد":"Rising", "في الذروة":"Peaking", "بيهدى":"Cooling",
+  "فاشون 4+":"Fashion 4+", "لسه":"To do", "اتنفذت":"Done",
+  "حملات وإعلانات البراندات":"Brand campaigns & ads", "إيجنسيز وشركات ماركتينج":"Agencies", "تريندات الديزاين والإعلانات":"Design & ad trends",
+  "طلبات شغل ديزاين":"Design job requests", "حركة منافس":"Competitor moves", "تحديثات إعلانية للمنصات":"Platform ad updates",
+  "بنتابع":"Tracking", "مفيش نتايج مطابقة 🔍":"No matching results 🔍",
+  "لسه مفيش حاجة هنا. أول ما البوت يلاقي جديد هيظهر هنا 👀":"Nothing here yet. New items show up here as soon as the bot finds them 👀",
+  "تنبيه النهارده":"Alerts today", "تريند النهارده":"Trends today", "فكرة النهارده":"Ideas today",
+  "الكل ←":"All →", "🔴 أهم التنبيهات":"🔴 Top alerts", "📈 آخر التريندات":"📈 Latest trends", "💡 أفكار جاهزة للتنفيذ":"💡 Ready-to-use ideas",
+  "👀 حركة المنافسين":"👀 Competitor moves", "📊 آخر تقرير أسبوعي":"📊 Latest weekly report",
+  "لسه مفيش بيانات. أول ما البوت يشتغل هتظهر هنا 👀":"No data yet. It will show up here once the bot runs 👀",
+  "🔔 الإشعارات الفورية بتوصل على ديسكورد. هنا بيظهر إشعار لما يكون التطبيق مفتوح، دوس 🔔 فوق عشان تفعّله.":"🔔 Instant alerts go to Discord. Here you get a notification while the app is open — tap 🔔 above to turn it on.",
+  "تمام":"OK", "آخر تحديث: ":"Last update: ", "اتحدّث ✓":"Updated ✓", "مفيش جديد دلوقتي ✓ الرادار شغال":"Nothing new right now ✓ Radar is on",
+  "لسه البيانات بتتجهز ⏳<br>البوت بيحدّثها كل 20 دقيقة، جرّب كمان شوية.":"Data is still being prepared ⏳<br>The bot updates it every 20 minutes — try again shortly.",
+  "مفيش نت، بعرض آخر نسخة":"Offline — showing the last saved copy",
+  "التطبيق مقفول":"App is locked", "اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.":"Enter the password once and this device will remember it.",
+  "الباسورد غلط، جرّب تاني":"Wrong password, try again", "الباسورد":"Password", "افتح":"Unlock", "بيفتح…":"Unlocking…",
+  "اتنسخ ✓":"Copied ✓", "مقدرتش أنسخ":"Couldn't copy", "الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔":"This device doesn't support notifications. Use Discord 🔔",
+  "الإشعارات اتفعّلت ✓":"Notifications on ✓", "الوضع الليلي":"Dark mode", "الوضع النهاري":"Light mode", "الإشعارات مقفولة من إعدادات المتصفح":"Notifications are blocked in your browser settings",
+};
+const T = s => (LANG === "en" && EN[s] != null) ? EN[s] : s;
+const TN = (n, kind) => LANG === "en"
+  ? ({found:`🔔 Radar found ${n} new`, fresh:`🔔 ${n} new`, more:`+${n} more new items`})[kind]
+  : ({found:`🔔 الرادار لقى ${n} جديد`, fresh:`🔔 ${n} جديد`, more:`و ${n} حاجة تانية جديدة`})[kind];
+function applyLang(){
+  const h = document.documentElement;
+  h.lang = LANG; h.dir = LANG === "en" ? "ltr" : "rtl";
+  document.title = T("رادار الماركتينج");
+  $("#appTitle").textContent = T("رادار الماركتينج");
+  $("#q").placeholder = T("ابحث في كل التقارير…");
+  const rb = $("#radarBtn"); rb.title = T("دوس على الرادار عشان يدوّر على الجديد"); rb.setAttribute("aria-label", T("تحديث"));
+  $("#notifBtn").title = T("الإشعارات");
+  const lb = $("#langBtn"), other = LANG === "en" ? "عربي" : "English";
+  lb.textContent = LANG === "en" ? "ع" : "EN"; lb.title = other; lb.setAttribute("aria-label", other);
+  if(DATA && DATA.updated) $("#updated").textContent = T("آخر تحديث: ") + DATA.updated;
+  applyTheme();
+}
+function applyTheme(){
+  const dark = document.documentElement.dataset.theme === "dark", b = $("#themeBtn");
+  b.textContent = dark ? "☀️" : "🌙";
+  const lbl = T(dark ? "الوضع النهاري" : "الوضع الليلي"); b.title = lbl; b.setAttribute("aria-label", lbl);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0d1017" : "#4f46e5");
+}
 const KEYS = {alerts:["time","title","link"], trends:["date","trend"], ideas:["date","idea"], moves:["date","brand","details"], weekly:["week"]};
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v==null? d : JSON.parse(v);}catch(e){return d;} },
@@ -160,12 +229,12 @@ function cairoToday(){ return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/
 function host(u){ try{ return new URL(u).hostname.replace(/^www\./,""); }catch(e){ return ""; } }
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toast._t); toast._t=setTimeout(()=>t.classList.remove("show"),1800); }
 
-function impTag(i){ const m={"عالية":"red","متوسطة":"amber","منخفضة":"green"}; return i? `<span class="tag ${m[i]||""}">${esc(i)}</span>`:""; }
-function stageTag(s){ const m={"صاعد":"green","في الذروة":"red","بيهدى":"amber"}; return s? `<span class="tag ${m[s]||""}">${esc(s)}</span>`:""; }
-function newTag(t,x){ return isNew(t,x)? `<span class="tag new">جديد</span>`:""; }
-function linkBtn(u){ const s=safeUrl(u); return s? `<a class="link" href="${esc(s)}" target="_blank" rel="noopener">🔗 ${esc(host(s)||"المصدر")}</a>`:""; }
-function nextBox(label, v){ return v? `<div class="next"><b>👉 ${label}:</b> ${esc(v)}</div>`:""; }
-function copyBtn(text, label){ return text? `<button class="small-btn" data-copy="${esc(text)}">📋 ${label}</button>`:""; }
+function impTag(i){ const m={"عالية":"red","متوسطة":"amber","منخفضة":"green"}; return i? `<span class="tag ${m[i]||""}">${esc(T(i))}</span>`:""; }
+function stageTag(s){ const m={"صاعد":"green","في الذروة":"red","بيهدى":"amber"}; return s? `<span class="tag ${m[s]||""}">${esc(T(s))}</span>`:""; }
+function newTag(t,x){ return isNew(t,x)? `<span class="tag new">${T("جديد")}</span>`:""; }
+function linkBtn(u){ const s=safeUrl(u); return s? `<a class="link" href="${esc(s)}" target="_blank" rel="noopener">🔗 ${esc(host(s)||T("المصدر"))}</a>`:""; }
+function nextBox(label, v){ return v? `<div class="next"><b>👉 ${T(label)}:</b> ${esc(v)}</div>`:""; }
+function copyBtn(text, label){ return text? `<button class="small-btn" data-copy="${esc(text)}">📋 ${T(label)}</button>`:""; }
 function isNew(t,x){ return !firstVisit && !seen.has(keyOf(t,x)); }
 
 function list(t){ return (DATA && Array.isArray(DATA[t]) ? DATA[t] : []).slice().reverse(); } // الأحدث الأول
@@ -178,7 +247,7 @@ function matches(x){
 /* ---------- كروت ---------- */
 function cardAlert(x){
   return `<div class="card">
-    <div class="meta">${newTag("alerts",x)}${impTag(x.importance)}<span class="tag">${esc(x.category)}</span><span>${esc(x.platform)}</span><span>· ${esc(x.time)}</span></div>
+    <div class="meta">${newTag("alerts",x)}${impTag(x.importance)}<span class="tag">${esc(T(x.category))}</span><span>${esc(x.platform)}</span><span>· ${esc(x.time)}</span></div>
     <h3>${esc(x.title)}</h3>
     ${x.summary? `<p>${esc(x.summary)}</p>`:""}
     ${nextBox("الخطوة الجاية", x.next)}
@@ -190,8 +259,8 @@ function cardTrend(x){
   return `<div class="card">
     <div class="meta">${newTag("trends",x)}${stageTag(x.stage)}${x.type?`<span class="tag">${esc(x.type)}</span>`:""}<span>${esc(x.platform)}</span><span>· ${esc(x.date)}</span></div>
     <h3>${esc(x.trend)}</h3>
-    ${x.fashion?`<div class="meta">مناسب للفاشون: <span class="score" title="${esc(x.fashion)}/5">${stars}</span>${x.market?` · ${esc(x.market)}`:""}</div>`:""}
-    ${x.why? `<div class="label">ليه طالع</div><p>${esc(x.why)}</p>`:""}
+    ${x.fashion?`<div class="meta">${T("مناسب للفاشون")}: <span class="score" title="${esc(x.fashion)}/5">${stars}</span>${x.market?` · ${esc(x.market)}`:""}</div>`:""}
+    ${x.why? `<div class="label">${T("ليه طالع")}</div><p>${esc(x.why)}</p>`:""}
     ${nextBox("إزاي تستغله", x.how)}
     <div class="row">${linkBtn(x.link)}</div></div>`;
 }
@@ -200,32 +269,32 @@ function cardIdea(x){
   return `<div class="card">
     <div class="meta">${newTag("ideas",x)}${x.format?`<span class="tag">${esc(x.format)}</span>`:""}${x.brand_type?`<span>${esc(x.brand_type)}</span>`:""}<span>· ${esc(x.date)}</span></div>
     <h3>${esc(x.idea)}</h3>
-    ${x.trend?`<div class="meta">مبنية على: ${esc(x.trend)}</div>`:""}
-    ${x.hook? `<div class="label">🎬 الهوك</div><div class="quote">${esc(x.hook)}</div>`:""}
-    ${x.caption? `<div class="label">✍️ الكابشن</div><div class="quote">${esc(x.caption)}</div>`:""}
+    ${x.trend?`<div class="meta">${T("مبنية على")}: ${esc(x.trend)}</div>`:""}
+    ${x.hook? `<div class="label">${T("🎬 الهوك")}</div><div class="quote">${esc(x.hook)}</div>`:""}
+    ${x.caption? `<div class="label">${T("✍️ الكابشن")}</div><div class="quote">${esc(x.caption)}</div>`:""}
     ${nextBox("الخطوة الجاية", x.next)}
     ${x.priority? `<div class="meta" style="margin-top:8px">⏱️ ${esc(x.priority)}</div>`:""}
     <div class="row">${copyBtn(x.hook,"انسخ الهوك")}${copyBtn(x.caption,"انسخ الكابشن")}
-      <button class="small-btn ${isDone?"done":""}" data-done="${esc(k)}">${isDone?"✅ اتنفذت":"☐ علّم إنها اتنفذت"}</button></div></div>`;
+      <button class="small-btn ${isDone?"done":""}" data-done="${esc(k)}">${isDone?T("✅ اتنفذت"):T("☐ علّم إنها اتنفذت")}</button></div></div>`;
 }
 function cardMove(x){
   return `<div class="card">
     <div class="meta">${newTag("moves",x)}${x.move?`<span class="tag">${esc(x.move)}</span>`:""}<span>${esc(x.platform)}</span><span>· ${esc(x.date)}</span></div>
     <h3>🏷️ ${esc(x.brand)}</h3>
     ${x.details? `<p>${esc(x.details)}</p>`:""}
-    ${x.tactic? `<div class="label">التكتيك</div><p>${esc(x.tactic)}</p>`:""}
-    ${x.lesson? `<div class="label">📌 الدرس المستفاد</div><p>${esc(x.lesson)}</p>`:""}
+    ${x.tactic? `<div class="label">${T("التكتيك")}</div><p>${esc(x.tactic)}</p>`:""}
+    ${x.lesson? `<div class="label">${T("📌 الدرس المستفاد")}</div><p>${esc(x.lesson)}</p>`:""}
     ${nextBox("الرد المقترح", x.next)}
     <div class="row">${linkBtn(x.link)}</div></div>`;
 }
 function cardWeekly(x){
   const s = safeUrl(x.link);
   return `<div class="card">
-    <div class="meta">${newTag("weekly",x)}<span class="tag">التقرير الأسبوعي</span></div>
+    <div class="meta">${newTag("weekly",x)}<span class="tag">${T("التقرير الأسبوعي")}</span></div>
     <h3>📊 ${esc(x.week)}</h3>
-    ${x.summary? `<div class="label">الملخص التنفيذي</div><pre class="lines">${esc(x.summary)}</pre>`:""}
-    ${x.actions? `<div class="next"><b>✅ الخطوات الجاية:</b><pre class="lines">${esc(x.actions)}</pre></div>`:""}
-    ${s? `<div class="row"><a class="link" href="${esc(s)}" target="_blank" rel="noopener">📄 التقرير الكامل</a></div>`:""}</div>`;
+    ${x.summary? `<div class="label">${T("الملخص التنفيذي")}</div><pre class="lines">${esc(x.summary)}</pre>`:""}
+    ${x.actions? `<div class="next"><b>${T("✅ الخطوات الجاية:")}</b><pre class="lines">${esc(x.actions)}</pre></div>`:""}
+    ${s? `<div class="row"><a class="link" href="${esc(s)}" target="_blank" rel="noopener">${T("📄 التقرير الكامل")}</a></div>`:""}</div>`;
 }
 const CARD = {alerts:cardAlert, trends:cardTrend, ideas:cardIdea, moves:cardMove, weekly:cardWeekly};
 
@@ -237,7 +306,7 @@ function chipsFor(t, items){
   if(t==="ideas")  opts = opts.concat(["لسه","اتنفذت"]);
   if(t==="moves")  opts = opts.concat([...new Set(items.map(x=>x.brand).filter(Boolean))]);
   if(opts.length<2) return "";
-  return `<div class="chips">${opts.map(o=>`<button class="chip ${o===filter?"on":""}" data-filter="${esc(o)}">${esc(o)}</button>`).join("")}</div>`;
+  return `<div class="chips">${opts.map(o=>`<button class="chip ${o===filter?"on":""}" data-filter="${esc(o)}">${esc(T(o))}</button>`).join("")}</div>`;
 }
 function applyFilter(t, x){
   if(filter==="الكل") return true;
@@ -253,10 +322,10 @@ function renderList(t){
   let html = chipsFor(t, all);
   if(t==="moves" && DATA.competitors && DATA.competitors.length){
     const active = DATA.competitors.filter(c=>String(c.active).trim()==="نعم").map(c=>c.brand);
-    html += `<div class="meta" style="margin-bottom:10px">بنتابع: ${active.map(esc).join(" · ")}</div>`;
+    html += `<div class="meta" style="margin-bottom:10px">${T("بنتابع")}: ${active.map(esc).join(" · ")}</div>`;
   }
   if(!items.length){
-    html += `<div class="empty">${query||filter!=="الكل" ? "مفيش نتايج مطابقة 🔍" : "لسه مفيش حاجة هنا. أول ما البوت يلاقي جديد هيظهر هنا 👀"}</div>`;
+    html += `<div class="empty">${query||filter!=="الكل" ? T("مفيش نتايج مطابقة 🔍") : T("لسه مفيش حاجة هنا. أول ما البوت يلاقي جديد هيظهر هنا 👀")}</div>`;
   } else {
     html += items.slice(0, 200).map(CARD[t]).join("");
   }
@@ -267,32 +336,32 @@ function renderHome(){
     let html = "";
     for(const t of ["alerts","trends","ideas","moves","weekly"]){
       const r = list(t).filter(matches);
-      if(r.length){ html += `<div class="section-title"><h2>${TABS.find(x=>x.id===t).icon} ${TABS.find(x=>x.id===t).label} (${r.length})</h2></div>` + r.slice(0,20).map(CARD[t]).join(""); }
+      if(r.length){ html += `<div class="section-title"><h2>${TABS.find(x=>x.id===t).icon} ${T(TABS.find(x=>x.id===t).label)} (${r.length})</h2></div>` + r.slice(0,20).map(CARD[t]).join(""); }
     }
-    return html || `<div class="empty">مفيش نتايج مطابقة 🔍</div>`;
+    return html || `<div class="empty">${T("مفيش نتايج مطابقة 🔍")}</div>`;
   }
   const today = cairoToday();
   const cnt = t => list(t).filter(x => String(x.time||x.date||"").startsWith(today)).length;
   let html = `<div class="stats">
-    <div class="stat"><b>${cnt("alerts")}</b><span>تنبيه النهارده</span></div>
-    <div class="stat"><b>${cnt("trends")}</b><span>تريند النهارده</span></div>
-    <div class="stat"><b>${cnt("ideas")}</b><span>فكرة النهارده</span></div>
-    <div class="stat"><b>${cnt("moves")}</b><span>حركة منافس</span></div></div>`;
+    <div class="stat"><b>${cnt("alerts")}</b><span>${T("تنبيه النهارده")}</span></div>
+    <div class="stat"><b>${cnt("trends")}</b><span>${T("تريند النهارده")}</span></div>
+    <div class="stat"><b>${cnt("ideas")}</b><span>${T("فكرة النهارده")}</span></div>
+    <div class="stat"><b>${cnt("moves")}</b><span>${T("حركة منافس")}</span></div></div>`;
   const hi = list("alerts").filter(x=>x.importance==="عالية").slice(0,3);
-  const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${title}</h2><button data-go="${t}">الكل ←</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
+  const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${T(title)}</h2><button data-go="${t}">${T("الكل ←")}</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
   html += sec("alerts","🔴 أهم التنبيهات", hi.length? hi : list("alerts").slice(0,3));
   html += sec("trends","📈 آخر التريندات", list("trends").slice(0,4));
   html += sec("ideas","💡 أفكار جاهزة للتنفيذ", list("ideas").filter(x=>!done.has(keyOf("ideas",x))).slice(0,4));
   html += sec("moves","👀 حركة المنافسين", list("moves").slice(0,2));
   html += sec("weekly","📊 آخر تقرير أسبوعي", list("weekly").slice(0,1));
-  if(!list("alerts").length && !list("trends").length) html += `<div class="empty">لسه مفيش بيانات. أول ما البوت يشتغل هتظهر هنا 👀</div>`;
+  if(!list("alerts").length && !list("trends").length) html += `<div class="empty">${T("لسه مفيش بيانات. أول ما البوت يشتغل هتظهر هنا 👀")}</div>`;
   return html;
 }
 function newCount(t){ return list(t).filter(x=>isNew(t,x)).length; }
 function renderNav(){
   $("#nav").innerHTML = TABS.map(t=>{
     const n = t.id==="home"? 0 : newCount(t.id);
-    return `<button class="${t.id===tab?"on":""}" data-tab="${t.id}"><b>${t.icon}</b>${t.label}${n?`<span class="dot">${n>99?"99+":n}</span>`:""}</button>`;
+    return `<button class="${t.id===tab?"on":""}" data-tab="${t.id}"><b>${t.icon}</b>${T(t.label)}${n?`<span class="dot">${n>99?"99+":n}</span>`:""}</button>`;
   }).join("");
 }
 function render(){
@@ -301,7 +370,7 @@ function render(){
   let html = "";
   if(!("Notification" in window) || Notification.permission!=="granted"){
     if(!LS.get("hideBanner", false))
-      html += `<div class="banner">🔔 الإشعارات الفورية بتوصل على ديسكورد. هنا بيظهر إشعار لما يكون التطبيق مفتوح، دوس 🔔 فوق عشان تفعّله. <button class="small-btn" data-hidebanner>تمام</button></div>`;
+      html += `<div class="banner">${T("🔔 الإشعارات الفورية بتوصل على ديسكورد. هنا بيظهر إشعار لما يكون التطبيق مفتوح، دوس 🔔 فوق عشان تفعّله.")} <button class="small-btn" data-hidebanner>${T("تمام")}</button></div>`;
   }
   html += tab==="home" ? renderHome() : renderList(tab);
   $("#main").innerHTML = html;
@@ -323,20 +392,20 @@ async function load(manual){
     const d = await unlock(await r.json());
     const before = DATA;
     DATA = d;
-    $("#updated").textContent = d.updated ? "آخر تحديث: " + d.updated : "";
+    $("#updated").textContent = d.updated ? T("آخر تحديث: ") + d.updated : "";
     if(firstVisit){ // أول مرة: كل اللي موجود يعتبر متشاف
       for(const t of Object.keys(KEYS)) for(const x of list(t)) seen.add(keyOf(t,x));
       LS.set("seen", [...seen]); firstVisit = false;
     } else if(before){ fresh = notifyNew(before); }
     render();
-    if(manual) toast(!before ? "اتحدّث ✓" : fresh ? `🔔 الرادار لقى ${fresh} جديد` : "مفيش جديد دلوقتي ✓ الرادار شغال");
+    if(manual) toast(!before ? T("اتحدّث ✓") : fresh ? TN(fresh,"found") : T("مفيش جديد دلوقتي ✓ الرادار شغال"));
     return fresh;
   }catch(e){
     if(e && e.lock){ showLock(e.wrong); return; }
     if(!DATA){
-      $("#main").innerHTML = `<div class="empty">لسه البيانات بتتجهز ⏳<br>البوت بيحدّثها كل 20 دقيقة، جرّب كمان شوية.</div>`;
+      $("#main").innerHTML = `<div class="empty">${T("لسه البيانات بتتجهز ⏳<br>البوت بيحدّثها كل 20 دقيقة، جرّب كمان شوية.")}</div>`;
       $("#updated").textContent = "";
-    } else if(manual) toast("مفيش نت، بعرض آخر نسخة");
+    } else if(manual) toast(T("مفيش نت، بعرض آخر نسخة"));
   }
 }
 /* ---------- القفل بالباسورد: البيانات متشفّرة ومحدش يفتحها غير بالباسورد ---------- */
@@ -361,15 +430,15 @@ function showLock(wrong){
   $("#nav").innerHTML = "";
   $("#main").innerHTML = `<form id="lockForm" class="empty" style="max-width:340px;margin:40px auto;display:flex;flex-direction:column;gap:12px">
     <div style="font-size:42px">🔒</div>
-    <b>التطبيق مقفول</b>
-    <span>اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.</span>
-    ${wrong ? '<span style="color:#f87171">الباسورد غلط، جرّب تاني</span>' : ''}
-    <input id="pwInput" type="password" autocomplete="current-password" placeholder="الباسورد"
-      style="padding:12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:inherit;font:inherit;text-align:center">
-    <button type="submit" style="padding:12px;border-radius:12px;border:0;background:#6366f1;color:#fff;font:inherit;font-weight:700;cursor:pointer">افتح</button>
+    <b>${T("التطبيق مقفول")}</b>
+    <span>${T("اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.")}</span>
+    ${wrong ? '<span style="color:#f87171">' + T("الباسورد غلط، جرّب تاني") + '</span>' : ''}
+    <input id="pwInput" type="password" autocomplete="current-password" placeholder="${T("الباسورد")}"
+      style="padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;text-align:center">
+    <button type="submit" style="padding:12px;border-radius:12px;border:0;background:#6366f1;color:#fff;font:inherit;font-weight:700;cursor:pointer">${T("افتح")}</button>
   </form>`;
   $("#lockForm").onsubmit = ev => { ev.preventDefault(); const v = $("#pwInput").value; if(!v) return;
-    LS.set("pw", v); $("#main").innerHTML = '<div class="empty">بيفتح…</div>'; renderNav(); load(true); };
+    LS.set("pw", v); $("#main").innerHTML = `<div class="empty">${T("بيفتح…")}</div>`; renderNav(); load(true); };
   setTimeout(()=>$("#pwInput")?.focus(), 50);
 }
 function notifyNew(before){
@@ -378,12 +447,12 @@ function notifyNew(before){
   const fresh = [];
   for(const t of Object.keys(KEYS)) for(const x of list(t)) if(!oldKeys.has(keyOf(t,x))) fresh.push([t,x]);
   if(!fresh.length) return 0;
-  toast(`🔔 ${fresh.length} جديد`);
+  toast(TN(fresh.length,"fresh"));
   if("Notification" in window && Notification.permission==="granted"){
     const [t,x] = fresh[0];
-    const title = x.title || x.trend || x.idea || (x.brand? x.brand+" — "+(x.move||"") : "") || ("التقرير الأسبوعي " + (x.week||""));
-    const body = fresh.length>1 ? `و ${fresh.length-1} حاجة تانية جديدة` : (x.summary || x.how || x.hook || x.details || "");
-    navigator.serviceWorker?.ready.then(reg => reg.showNotification("رادار الماركتينج: " + title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"radar", data:{tab:t}}))
+    const title = x.title || x.trend || x.idea || (x.brand? x.brand+" — "+(x.move||"") : "") || (T("التقرير الأسبوعي") + " " + (x.week||""));
+    const body = fresh.length>1 ? TN(fresh.length-1,"more") : (x.summary || x.how || x.hook || x.details || "");
+    navigator.serviceWorker?.ready.then(reg => reg.showNotification(T("رادار الماركتينج") + ": " + title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"radar", data:{tab:t}}))
       .catch(()=>{ try{ new Notification(title,{body}); }catch(e){} });
   }
   return fresh.length;
@@ -395,7 +464,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.tab){ markTabSeen(tab); tab = b.dataset.tab; filter = "الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
   else if(b.dataset.go){ markTabSeen(tab); tab = b.dataset.go; filter="الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
   else if(b.dataset.filter){ filter = b.dataset.filter; render(); }
-  else if(b.dataset.copy){ navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast("اتنسخ ✓")).catch(()=>toast("مقدرتش أنسخ")); }
+  else if(b.dataset.copy){ navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast(T("اتنسخ ✓"))).catch(()=>toast(T("مقدرتش أنسخ"))); }
   else if(b.dataset.done){ const k=b.dataset.done; done.has(k)? done.delete(k) : done.add(k); LS.set("doneIdeas",[...done]); render(); }
   else if(b.hasAttribute("data-hidebanner")){ LS.set("hideBanner", true); render(); }
 });
@@ -412,15 +481,27 @@ async function scan(){
 }
 $("#radarBtn").onclick = scan;
 $("#notifBtn").onclick = async ()=>{
-  if(!("Notification" in window)){ toast("الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔"); return; }
+  if(!("Notification" in window)){ toast(T("الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔")); return; }
   const p = await Notification.requestPermission();
-  toast(p==="granted" ? "الإشعارات اتفعّلت ✓" : "الإشعارات مقفولة من إعدادات المتصفح");
+  toast(p==="granted" ? T("الإشعارات اتفعّلت ✓") : T("الإشعارات مقفولة من إعدادات المتصفح"));
   render();
+};
+$("#themeBtn").onclick = ()=>{
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next; LS.set("theme", next); applyTheme();
+  toast(next === "dark" ? "🌙 " + T("الوضع الليلي") : "☀️ " + T("الوضع النهاري"));
+};
+$("#langBtn").onclick = ()=>{
+  LANG = LANG === "en" ? "ar" : "en"; LS.set("lang", LANG); applyLang();
+  if(document.getElementById("lockForm")) showLock(false); else render();
+  toast(LANG === "en" ? "English ✓" : "عربي ✓");
 };
 let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt=setTimeout(()=>{ query = e.target.value.trim(); render(); },150); });
 window.addEventListener("hashchange", ()=>{ const h = location.hash.slice(1); if(h && h!==tab && TABS.some(t=>t.id===h)){ tab=h; filter="الكل"; render(); }});
 document.addEventListener("visibilitychange", ()=>{ if(document.visibilityState==="visible") load(false); });
 if(!TABS.some(t=>t.id===tab)) tab = "home";
+applyLang();
+if($("#boot")) $("#boot").textContent = T("بيحمّل…");
 renderNav();
 load(false).then(()=>markTabSeen(tab));
 setInterval(()=>load(false), 5*60*1000);
