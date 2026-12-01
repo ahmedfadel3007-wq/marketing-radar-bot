@@ -6,7 +6,8 @@
 > - البحث والتحليل بتعملهم **مهام Claude المجدولة** وبتكتبهم في Google Sheet (ببلاش ضمن اشتراك Claude).
 > - **`relay.py`** (شغلانة 📡 Relay كل 20 دقيقة) بيقرا الشيت، ويبعت أي جديد على ديسكورد/تليجرام، ويحدّث بيانات التطبيق. **من غير أي API مدفوع.**
 > - **التطبيق (PWA)** في فولدر `docs/` ومنشور على GitHub Pages: `https://ahmedfadel3007-wq.github.io/marketing-radar-bot/`. افتحه من الموبايل أو الماك واعمل **Add to Home Screen / Add to Dock**.
-> - المطلوب: الشيت يكون **Anyone with the link → Viewer**، والسر `DISCORD_WEBHOOK_URL` (و`TELEGRAM_BOT_TOKEN` و`TELEGRAM_CHAT_ID` لو عايز تليجرام).
+> - المطلوب: الشيت يكون **Anyone with the link → Viewer**، والأسرار `SHEET_ID` (رقم الشيت) و`APP_PASSWORD` (باسورد التطبيق — البيانات بتتشفّر بيه) و`DISCORD_WEBHOOK_URL` (و`TELEGRAM_BOT_TOKEN` و`TELEGRAM_CHAT_ID` لو عايز تليجرام).
+> - 🔒 بيانات التطبيق `docs/data.json` متشفّرة (AES-256-GCM)، والتطبيق بيطلب الباسورد مرة واحدة على كل جهاز.
 > - شغلانات Claude API المدفوعة (🔔 Alerts / 📊 Daily / 📈 Weekly) لسه موجودة بس **يدوي بس**. لو حبيت تشغّلها بالمفتاح المدفوع بعدين، رجّع سطر `schedule` في ملفاتها وضيف `ANTHROPIC_API_KEY`.
 
 | الشغلانة | الميعاد | بيعمل إيه |
