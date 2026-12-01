@@ -1,5 +1,5 @@
 // Service worker: يخلي التطبيق يفتح حتى من غير نت ويعرض آخر بيانات اتحملت
-const CACHE = "radar-v8";
+const CACHE = "radar-v9";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png"];
 
 self.addEventListener("install", e => {
