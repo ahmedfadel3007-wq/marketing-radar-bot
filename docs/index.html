@@ -39,6 +39,31 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--
 .top small{display:block;font-size:12px;font-weight:400;opacity:.85}
 .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font-size:15px}
 .icon-btn:active{transform:scale(.96)}
+/* زرار الرادار: بيلف على طول، ولما تدوس عليه بيمسح بسرعة ويجيب الجديد */
+.radar{position:relative;flex:none;width:46px;height:46px;border-radius:50%;border:0;padding:0;overflow:hidden;
+  background:radial-gradient(circle,#0f4a37 0%,#062a20 65%,#03150f 100%);
+  box-shadow:0 0 0 2px rgba(255,255,255,.45),0 0 14px rgba(52,211,153,.5);-webkit-tap-highlight-color:transparent}
+.radar:active{transform:scale(.94)}
+.radar span{position:absolute;pointer-events:none}
+.radar .rings{inset:0;border-radius:50%;background:
+  repeating-radial-gradient(circle,transparent 0 7px,rgba(110,231,183,.33) 7px 8px),
+  linear-gradient(rgba(110,231,183,.28),rgba(110,231,183,.28)) center/1px 100% no-repeat,
+  linear-gradient(rgba(110,231,183,.28),rgba(110,231,183,.28)) center/100% 1px no-repeat}
+.radar .sweep{inset:0;border-radius:50%;
+  background:conic-gradient(from 0deg,rgba(52,211,153,0) 0deg,rgba(52,211,153,0) 250deg,rgba(52,211,153,.35) 330deg,rgba(167,243,208,.95) 360deg);
+  animation:radar-spin 4s linear infinite}
+.radar.scanning .sweep{animation-duration:.8s}
+.radar .core{width:6px;height:6px;border-radius:50%;background:#d1fae5;top:20px;left:20px;box-shadow:0 0 6px #6ee7b7}
+.radar .blip{width:6px;height:6px;border-radius:50%;background:#6ee7b7;box-shadow:0 0 8px #34d399;opacity:0}
+.radar .b1{top:9px;left:27px}.radar .b2{top:27px;left:9px}.radar .b3{top:30px;left:31px}
+.radar.scanning .blip{animation:radar-blip .8s ease-out infinite}
+.radar.scanning .b2{animation-delay:.27s}.radar.scanning .b3{animation-delay:.53s}
+.radar.found .blip{animation:radar-found 1s ease-in-out 4}
+.radar.found{box-shadow:0 0 0 2px #fff,0 0 22px rgba(52,211,153,.95)}
+@keyframes radar-spin{to{transform:rotate(360deg)}}
+@keyframes radar-blip{0%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1.4)}100%{opacity:0;transform:scale(1)}}
+@keyframes radar-found{0%,100%{opacity:.2;transform:scale(.8)}50%{opacity:1;transform:scale(1.5)}}
+@media (prefers-reduced-motion:reduce){.radar .sweep{animation-duration:12s}}
 .search{max-width:980px;margin:10px auto 0;position:relative}
 .search input{width:100%;border:0;border-radius:12px;padding:11px 40px 11px 14px;font:inherit;font-size:15px;background:rgba(255,255,255,.95);color:#141826}
 .search span{position:absolute;right:13px;top:50%;transform:translateY(-50%);opacity:.5}
@@ -94,10 +119,11 @@ pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-si
 <body>
 <header>
   <div class="top">
-    <img src="icon-192.png" alt="">
+    <button class="radar" id="radarBtn" title="دوس على الرادار عشان يدوّر على الجديد" aria-label="تحديث">
+      <span class="rings"></span><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="core"></span>
+    </button>
     <h1>رادار الماركتينج <small id="updated">بيحمّل…</small></h1>
     <button class="icon-btn" id="notifBtn" title="الإشعارات">🔔</button>
-    <button class="icon-btn" id="refreshBtn" title="تحديث">⟳</button>
   </div>
   <div class="search"><span>🔍</span><input id="q" type="search" placeholder="ابحث في كل التقارير…" autocomplete="off"></div>
 </header>
@@ -289,7 +315,8 @@ function markTabSeen(t){
 
 /* ---------- تحميل البيانات ---------- */
 async function load(manual){
-  if(!manual && document.getElementById("lockForm")) return; // مستني الباسورد
+  if(!manual && document.getElementById("lockForm")) return 0; // مستني الباسورد
+  let fresh = 0;
   try{
     const r = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
     if(!r.ok) throw new Error(r.status);
@@ -300,9 +327,10 @@ async function load(manual){
     if(firstVisit){ // أول مرة: كل اللي موجود يعتبر متشاف
       for(const t of Object.keys(KEYS)) for(const x of list(t)) seen.add(keyOf(t,x));
       LS.set("seen", [...seen]); firstVisit = false;
-    } else if(before){ notifyNew(before); }
+    } else if(before){ fresh = notifyNew(before); }
     render();
-    if(manual) toast("اتحدّث ✓");
+    if(manual) toast(!before ? "اتحدّث ✓" : fresh ? `🔔 الرادار لقى ${fresh} جديد` : "مفيش جديد دلوقتي ✓ الرادار شغال");
+    return fresh;
   }catch(e){
     if(e && e.lock){ showLock(e.wrong); return; }
     if(!DATA){
@@ -349,7 +377,7 @@ function notifyNew(before){
   for(const t of Object.keys(KEYS)) for(const x of (before[t]||[])) oldKeys.add(keyOf(t,x));
   const fresh = [];
   for(const t of Object.keys(KEYS)) for(const x of list(t)) if(!oldKeys.has(keyOf(t,x))) fresh.push([t,x]);
-  if(!fresh.length) return;
+  if(!fresh.length) return 0;
   toast(`🔔 ${fresh.length} جديد`);
   if("Notification" in window && Notification.permission==="granted"){
     const [t,x] = fresh[0];
@@ -358,6 +386,7 @@ function notifyNew(before){
     navigator.serviceWorker?.ready.then(reg => reg.showNotification("رادار الماركتينج: " + title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"radar", data:{tab:t}}))
       .catch(()=>{ try{ new Notification(title,{body}); }catch(e){} });
   }
+  return fresh.length;
 }
 
 /* ---------- أحداث ---------- */
@@ -370,7 +399,18 @@ document.addEventListener("click", e=>{
   else if(b.dataset.done){ const k=b.dataset.done; done.has(k)? done.delete(k) : done.add(k); LS.set("doneIdeas",[...done]); render(); }
   else if(b.hasAttribute("data-hidebanner")){ LS.set("hideBanner", true); render(); }
 });
-$("#refreshBtn").onclick = ()=>load(true);
+let scanning = false;
+async function scan(){
+  if(scanning) return; scanning = true;
+  const r = $("#radarBtn"); r.classList.remove("found"); r.classList.add("scanning");
+  const t0 = Date.now();
+  let n = 0; try{ n = await load(true) || 0; }catch(e){}
+  const left = 1400 - (Date.now() - t0); if(left > 0) await new Promise(z => setTimeout(z, left));
+  r.classList.remove("scanning");
+  if(n > 0){ r.classList.add("found"); setTimeout(()=>r.classList.remove("found"), 4200); }
+  scanning = false;
+}
+$("#radarBtn").onclick = scan;
 $("#notifBtn").onclick = async ()=>{
   if(!("Notification" in window)){ toast("الجهاز ده مش بيدعم الإشعارات. استخدم ديسكورد 🔔"); return; }
   const p = await Notification.requestPermission();
