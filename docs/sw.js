@@ -1,5 +1,5 @@
 // Service worker: يخلي التطبيق يفتح حتى من غير نت ويعرض آخر بيانات اتحملت
-const CACHE = "radar-v5";
+const CACHE = "radar-v6";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "favicon.png"];
 
 self.addEventListener("install", e => {
@@ -15,7 +15,7 @@ self.addEventListener("fetch", e => {
   // البيانات والصفحة: من النت الأول، ولو مفيش نت من الكاش
   if (url.pathname.endsWith("/data.json") || e.request.mode === "navigate") {
     const key = url.pathname.endsWith("/data.json") ? new Request("data.json") : e.request;
-    e.respondWith(fetch(e.request).then(r => {
+    e.respondWith(fetch(e.request.url, {cache: "no-cache", credentials: "same-origin"}).then(r => {
       if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(key, copy)); }
       return r;
     }).catch(() => caches.match(key).then(r => r || caches.match("index.html"))));
