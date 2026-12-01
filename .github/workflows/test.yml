@@ -1,7 +1,7 @@
 name: "✅ Test connection (ديسكورد + تليجرام)"
 
 on:
-  workflow_dispatch: {}
+  workflow_dispatch: {}            # زرار Run workflow: يبعت رسالة تجربة
 
 jobs:
   run:
@@ -16,4 +16,4 @@ jobs:
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python bot.py test
+        run: python relay.py --test
