@@ -34,6 +34,7 @@ TABS = {
     "competitors": (103, ["brand", "type", "notes", "active"]),
     "moves": (104, ["date", "brand", "platform", "move", "details", "tactic", "lesson", "link", "next"]),
     "weekly": (105, ["week", "summary", "actions", "link"]),
+    "daily": (106, ["date", "headline", "summary", "jobs", "design", "ideas", "campaigns", "actions"]),
 }
 # المفتاح اللي بنعرف بيه الصف (عشان ما نبعتهوش مرتين)
 KEY_COLS = {
@@ -42,8 +43,9 @@ KEY_COLS = {
     "ideas": ["date", "idea"],
     "moves": ["date", "brand", "details"],
     "weekly": ["week"],
+    "daily": ["date"],
 }
-NOTIFY_ORDER = ["alerts", "moves", "trends", "ideas", "weekly"]
+NOTIFY_ORDER = ["daily", "alerts", "moves", "trends", "ideas", "weekly"]
 MAX_ITEMS_PER_MSG = 20      # أقصى عدد عناصر من كل نوع في الرسالة الواحدة
 KEEP_IN_APP = 400           # أقصى عدد صفوف من كل نوع في التطبيق
 
@@ -193,8 +195,44 @@ def fmt_weekly(items):
     return out, len(items)
 
 
+def app_id(tab, item):
+    """نفس رقم العنصر اللي التطبيق بيحسبه (FNV-1a) عشان اللينك يفتح التقرير نفسه"""
+    s = tab + "|" + "|".join(item.get(c, "") for c in KEY_COLS[tab])
+    b = s.encode("utf-16-le")                    # زي charCodeAt في JavaScript
+    h = 2166136261
+    for i in range(0, len(b), 2):
+        h = ((h ^ int.from_bytes(b[i:i + 2], "little")) * 16777619) & 0xFFFFFFFF
+    digits, out = "0123456789abcdefghijklmnopqrstuvwxyz", ""
+    while True:
+        h, r = divmod(h, 36)
+        out = digits[r] + out
+        if not h:
+            return out
+
+
+DAILY_SECTIONS = [("jobs", "💼 طلبات شغل ديزاين"), ("design", "🎨 تريندات الديزاين والإعلانات"),
+                  ("ideas", "💡 أفكار جاهزة للتصميم"), ("campaigns", "📣 الحملات والمنافسين"),
+                  ("actions", "✅ الخطوات الجاية")]
+
+
+def fmt_daily(items):
+    out = []
+    for x in items[-2:]:
+        block = [f"📰 **التقرير اليومي — {x['date']}**" + (f"\n**{clip(x['headline'], 200)}**" if x["headline"] else "")]
+        if x["summary"]:
+            block.append(clip_lines(x["summary"], 700))
+        for key, title in DAILY_SECTIONS:
+            if x.get(key):
+                block.append(f"**{title}**\n" + clip_lines(x[key], 900))
+        url = app_url()
+        if url:
+            block.append(f"📖 اقرا التقرير كامل في التطبيق: {url}#daily/{app_id('daily', x)}")
+        out.append("\n\n".join(block))
+    return out, len(items)
+
+
 FORMATTERS = {"alerts": fmt_alerts, "trends": fmt_trends, "ideas": fmt_ideas,
-              "moves": fmt_moves, "weekly": fmt_weekly}
+              "moves": fmt_moves, "weekly": fmt_weekly, "daily": fmt_daily}
 
 
 def app_url():
@@ -368,8 +406,11 @@ def main():
         if not new:
             continue
         blocks, total = FORMATTERS[tab](new)
-        shown = min(total, MAX_ITEMS_PER_MSG if tab != "weekly" else 3)
-        deliver(build_message(blocks, total, shown))
+        if tab == "daily":
+            deliver("\n\n".join(blocks))   # اللينك جوّه التقرير نفسه
+        else:
+            shown = min(total, MAX_ITEMS_PER_MSG if tab != "weekly" else 3)
+            deliver(build_message(blocks, total, shown))
         sent_any = True
         if not DRY_RUN:                 # نسجّل بعد كل نوع عشان لو حصل فشل ما يتكررش اللي اتبعت
             for x in new:
