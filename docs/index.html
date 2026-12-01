@@ -179,6 +179,28 @@ pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-si
 .dr-body{font-size:14px;line-height:1.9;color:var(--text);background:var(--bg);border-radius:12px;padding:10px 12px;margin:2px 0 8px}
 .dr-body[hidden]{display:none}
 .dr-spacer{flex:1;min-height:20px}
+.dr-item b.cnt{margin-inline-start:auto;font-size:12px;background:var(--brand-soft);color:var(--brand);border-radius:99px;padding:1px 8px}
+.dr-item b.cnt+em{margin-inline-start:8px}
+.rep-list{padding:6px;max-height:46vh;overflow:auto}
+.rep-row{display:block;width:100%;border:0;background:var(--card);color:var(--text);border-radius:10px;padding:9px 10px;margin-bottom:6px;text-align:start;font:inherit;cursor:pointer}
+.rep-row:hover{outline:1px solid var(--brand)}
+.rep-row small{display:block;font-size:11.5px;color:var(--brand);font-weight:700}
+.rep-row span{display:block;font-size:13.5px;line-height:1.6;unicode-bidi:plaintext;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#printArea{display:none}
+@media print{
+  @page{margin:14mm}
+  body{background:#fff!important;padding:0!important;color:#000}
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:block!important;color:#000;font-size:11.5pt;line-height:1.75}
+  #printArea .p-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid #4f46e5;padding-bottom:8px;margin-bottom:12px}
+  #printArea .p-head img{width:40px;height:40px;border-radius:9px}
+  #printArea .p-head b{display:block;font-size:14pt}
+  #printArea .p-head span{display:block;font-size:10pt;color:#555}
+  #printArea h1{font-size:15pt;margin:4px 0 10px}
+  #printArea h2{font-size:12.5pt;margin:14px 0 4px;color:#3730a3;break-after:avoid}
+  #printArea .p-sec{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;break-inside:auto}
+  #printArea .p-foot{margin-top:18px;border-top:1px solid #ccc;padding-top:6px;font-size:9pt;color:#666;direction:ltr;text-align:center}
+}
 .dr-item.danger{color:var(--red)}
 /* ظبط الموبايل */
 html{-webkit-text-size-adjust:100%}
@@ -248,6 +270,9 @@ const EN = {
   "💼 طلبات شغل ديزاين":"💼 Design job requests", "🎨 تريندات الديزاين والإعلانات":"🎨 Design & ad trends",
   "💡 أفكار جاهزة للتصميم":"💡 Ready-to-design ideas", "📣 الحملات والمنافسين":"📣 Campaigns & competitors",
   "✅ الخطوات الجاية":"✅ Next actions", "📤 شارك التقرير":"📤 Share report", "الملخص":"Summary",
+  "التقارير":"Reports", "🖨️ اطبع التقرير":"🖨️ Print report", "التقارير اليومية":"Daily reports", "التقارير الأسبوعية":"Weekly reports",
+  "لسه مفيش تقارير. أول تقرير يومي بيوصل الساعة 8:47 الصبح 📰":"No reports yet. The first daily report arrives at 8:47 AM 📰",
+  "الملخص التنفيذي":"Executive summary", "📄 التقرير الكامل":"📄 Full report",
   "جديد":"New", "المصدر":"Source", "الخطوة الجاية":"Next step", "مناسب للفاشون":"Fashion fit", "ليه طالع":"Why it's rising",
   "إزاي تستغله":"How to use it", "مبنية على":"Based on", "🎬 الهوك":"🎬 Hook", "✍️ الكابشن":"✍️ Caption",
   "انسخ الهوك":"Copy hook", "انسخ الكابشن":"Copy caption", "✅ اتنفذت":"✅ Done", "☐ علّم إنها اتنفذت":"☐ Mark as done",
@@ -412,18 +437,59 @@ function cardDaily(x){
     ${counts? `<div class="meta">${counts}</div>`:""}
     <div class="row"><button class="small-btn primary-btn" data-report>${T("📖 اقرا التقرير كامل")}</button></div></div>`;
 }
-function openReport(id){
-  const x = findItem("daily", id); if(!x) return;
+function fmtDay(d){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(d||""))) return String(d||"");
+  try{ return new Intl.DateTimeFormat(LANG==="en" ? "en-GB" : "ar-EG-u-nu-latn", {weekday:"long", day:"numeric", month:"long", year:"numeric", timeZone:"UTC"}).format(new Date(d + "T00:00:00Z")); }catch(e){ return d; }
+}
+function repCount(){ return list("daily").length + list("weekly").length; }
+function reportsList(){
+  const row = (t, x, label, head) => `<button class="rep-row" data-rep="${t}" data-id="${idOf(t,x)}"><small>${label}</small><span>${esc(head)}</span></button>`;
+  const d = list("daily"), w = list("weekly");
+  if(!d.length && !w.length) return `<div class="meta" style="padding:6px">${T("لسه مفيش تقارير. أول تقرير يومي بيوصل الساعة 8:47 الصبح 📰")}</div>`;
+  return (d.length ? `<div class="label" style="margin:2px 4px 6px">📰 ${T("التقارير اليومية")}</div>` + d.map(x => row("daily", x, esc(fmtDay(x.date)), x.headline || T("التقرير اليومي"))).join("") : "")
+       + (w.length ? `<div class="label" style="margin:10px 4px 6px">📊 ${T("التقارير الأسبوعية")}</div>` + w.map(x => row("weekly", x, esc(x.week), String(x.summary||"").split("\n")[0].replace(/^•\s*/,"") || T("التقرير الأسبوعي"))).join("") : "");
+}
+function reportParts(t, x){
+  if(t === "weekly") return {title: T("التقرير الأسبوعي") + " — " + (x.week||""), head: "📊 " + (x.week||""),
+    secs: [["الملخص التنفيذي", x.summary], ["✅ الخطوات الجاية", x.actions], ["📄 التقرير الكامل", safeUrl(x.link)]].filter(z=>z[1])};
+  return {title: T("التقرير اليومي") + " — " + fmtDay(x.date), head: "📰 " + (x.headline || T("التقرير اليومي")),
+    secs: [["الملخص", x.summary]].concat(DAILY_SECS.map(([k,l]) => [l, x[k]])).filter(z=>z[1])};
+}
+function printReport(t, id){
+  const x = findItem(t, id); if(!x) return;
+  const P = reportParts(t, x);
+  let pa = document.getElementById("printArea");
+  if(!pa){ pa = document.createElement("div"); pa.id = "printArea"; document.body.appendChild(pa); }
+  pa.setAttribute("dir", LANG==="en" ? "ltr" : "rtl");
+  pa.innerHTML = `<div class="p-head"><img src="icon-192.png" alt=""><div><b>${T("رادار الماركتينج")}</b><span>${esc(P.title)}</span></div></div>
+    <h1>${esc(P.head)}</h1>
+    ${P.secs.map(([l,v]) => `<h2>${esc(T(l))}</h2><div class="p-sec">${esc(v)}</div>`).join("")}
+    <div class="p-foot">Marketing Radar · ${esc(deepLink(t, id))}</div>`;
+  const old = document.title; document.title = P.title;
+  closeSheet();
+  setTimeout(()=>{ window.print(); document.title = old; }, 350);
+}
+function openReport(id, t){
+  t = t || "daily";
+  const x = findItem(t, id); if(!x) return;
+  if(t === "weekly"){ const P = reportParts(t, x); SHARE = {title:P.title, text:P.title + "\n\n" + (x.summary||""), url:deepLink(t,id)};
+    openSheet(`<div class="report"><div class="src">${esc(P.title)}</div><h4 style="font-size:18px">${esc(P.head)}</h4>
+      ${P.secs.map(([l,v]) => `<div class="rsec"><h5>${T(l)}</h5><div class="lines">${linkify(v)}</div></div>`).join("")}</div>
+      <button class="act primary" data-print="weekly" data-pid="${esc(id)}"><i>🖨️</i>${T("🖨️ اطبع التقرير").replace("🖨️ ","")}</button>
+      <button class="act" data-sheetfor="${esc(id)}" data-sft="weekly"><i>📤</i>${T("📤 شارك التقرير").replace("📤 ","")}</button>
+      <button class="act cancel" data-close>${T("إلغاء")}</button>`);
+    return; }
   const url = deepLink("daily", id), title = T("التقرير اليومي") + " — " + (x.date||"");
   const text = title + (x.headline ? "\n" + x.headline : "") + (x.summary ? "\n\n" + x.summary : "") + (x.actions ? "\n\n" + T("✅ الخطوات الجاية") + "\n" + x.actions : "");
   SHARE = {title, text, url};
   openSheet(`<div class="report">
-    <div class="src">${esc(title)}</div>
+    <div class="src">${esc(T("التقرير اليومي") + " — " + fmtDay(x.date))}</div>
     <h4 style="font-size:18px">📰 ${esc(x.headline || title)}</h4>
     ${x.summary? `<div class="rsec"><div class="label">${T("الملخص")}</div><div class="lines">${linkify(x.summary)}</div></div>`:""}
     ${DAILY_SECS.map(([k,l])=> x[k] ? `<div class="rsec"><h5>${T(l)}</h5><div class="lines">${linkify(x[k])}</div></div>` : "").join("")}
     </div>
-    <button class="act primary" data-sheetfor="${esc(id)}"><i>📤</i>${T("📤 شارك التقرير").replace("📤 ","")}</button>
+    <button class="act primary" data-print="daily" data-pid="${esc(id)}"><i>🖨️</i>${T("🖨️ اطبع التقرير").replace("🖨️ ","")}</button>
+    <button class="act" data-sheetfor="${esc(id)}"><i>📤</i>${T("📤 شارك التقرير").replace("📤 ","")}</button>
     <button class="act cancel" data-close>${T("إلغاء")}</button>`);
 }
 function idOf(t, x){ let h = 2166136261; const s = keyOf(t, x); for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h>>>0).toString(36); }
@@ -463,6 +529,8 @@ function openDrawer(){
   $("#drawer").innerHTML = `
     <div class="dr-head"><img src="icon-192.png" alt=""><div><b>${T("رادار الماركتينج")}</b><span>${T("رادار السوق للديزاينر")}</span></div>
       <button class="dr-x" data-drclose aria-label="${T("إلغاء")}">✕</button></div>
+    <button class="dr-item" data-drsec="reports"><i>📑</i>${T("التقارير")}${repCount() ? `<b class="cnt">${repCount()}</b>` : ""}<em></em></button>
+    <div class="dr-body rep-list" id="dr-reports" hidden>${reportsList()}</div>
     <button class="dr-item" data-drsec="about"><i>📡</i>${T("نبذة عن البوت")}<em></em></button>
     <div class="dr-body" id="dr-about" hidden>${T("ABOUT_BOT")}</div>
     <button class="dr-item" data-drsec="dev"><i>👨‍💻</i>${T("عن المطور")}<em></em></button>
@@ -708,7 +776,9 @@ document.addEventListener("click", e=>{
   }
   if(b.hasAttribute("data-sheet")){ const c = b.closest(".card[data-id]"); if(c) openItemSheet(c.dataset.t, c.dataset.id); return; }
   if(b.hasAttribute("data-report")){ const c = b.closest(".card[data-id]"); if(c) openReport(c.dataset.id); return; }
-  if(b.dataset.sheetfor){ const id = b.dataset.sheetfor; closeSheet(); setTimeout(()=>openItemSheet("daily", id), 240); return; }
+  if(b.dataset.sheetfor){ const id = b.dataset.sheetfor, st = b.dataset.sft || "daily"; closeSheet(); setTimeout(()=>openItemSheet(st, id), 240); return; }
+  if(b.dataset.print){ printReport(b.dataset.print, b.dataset.pid); return; }
+  if(b.dataset.rep){ const t = b.dataset.rep, id = b.dataset.id; closeDrawer(); setTimeout(()=>openReport(id, t), 260); return; }
   if(b.dataset.share){ doShare(b.dataset.share); return; }
   if(b.id === "menuBtn"){ openDrawer(); return; }
   if(b.dataset.drsec){ const el = $("#dr-" + b.dataset.drsec); el.hidden = !el.hidden; b.classList.toggle("on", !el.hidden); return; }
