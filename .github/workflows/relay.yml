@@ -1,0 +1,36 @@
+name: "📡 Relay (ببلاش: الشيت ← ديسكورد/تليجرام + التطبيق)"
+
+on:
+  schedule:
+    - cron: "7,27,47 * * * *"      # كل 20 دقيقة
+  workflow_dispatch: {}            # زرار Run workflow للتشغيل اليدوي
+
+permissions:
+  contents: write
+
+concurrency:
+  group: marketing-radar-bot
+  cancel-in-progress: false
+
+jobs:
+  relay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Relay new rows
+        env:
+          DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python relay.py
+      - name: Save app data
+        if: always()
+        run: |
+          git config user.name "marketing-radar-bot"
+          git config user.email "marketing-radar-bot@users.noreply.github.com"
+          git add docs/data.json state || true
+          git diff --cached --quiet || (git commit -m "📡 relay $(date -u +'%Y-%m-%d %H:%M')" && git pull --rebase && git push)
