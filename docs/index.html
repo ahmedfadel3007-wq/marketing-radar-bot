@@ -289,10 +289,11 @@ function markTabSeen(t){
 
 /* ---------- تحميل البيانات ---------- */
 async function load(manual){
+  if(!manual && document.getElementById("lockForm")) return; // مستني الباسورد
   try{
     const r = await fetch("data.json?t=" + Date.now(), {cache:"no-store"});
     if(!r.ok) throw new Error(r.status);
-    const d = await r.json();
+    const d = await unlock(await r.json());
     const before = DATA;
     DATA = d;
     $("#updated").textContent = d.updated ? "آخر تحديث: " + d.updated : "";
@@ -303,11 +304,45 @@ async function load(manual){
     render();
     if(manual) toast("اتحدّث ✓");
   }catch(e){
+    if(e && e.lock){ showLock(e.wrong); return; }
     if(!DATA){
       $("#main").innerHTML = `<div class="empty">لسه البيانات بتتجهز ⏳<br>البوت بيحدّثها كل 20 دقيقة، جرّب كمان شوية.</div>`;
       $("#updated").textContent = "";
     } else if(manual) toast("مفيش نت، بعرض آخر نسخة");
   }
+}
+/* ---------- القفل بالباسورد: البيانات متشفّرة ومحدش يفتحها غير بالباسورد ---------- */
+const b64u8 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function unlock(d){
+  if(!d || !d.enc) return d;
+  const pw = LS.get("pw", "");
+  if(!pw){ const err = new Error("locked"); err.lock = true; throw err; }
+  try{
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({name:"PBKDF2", salt:b64u8(d.salt), iterations:d.iter, hash:"SHA-256"},
+      base, {name:"AES-GCM", length:256}, false, ["decrypt"]);
+    const plain = await crypto.subtle.decrypt({name:"AES-GCM", iv:b64u8(d.iv)}, key, b64u8(d.data));
+    return JSON.parse(new TextDecoder().decode(plain));
+  }catch(x){
+    LS.set("pw", ""); const err = new Error("wrong"); err.lock = true; err.wrong = true; throw err;
+  }
+}
+function showLock(wrong){
+  DATA = null;
+  $("#updated").textContent = "";
+  $("#nav").innerHTML = "";
+  $("#main").innerHTML = `<form id="lockForm" class="empty" style="max-width:340px;margin:40px auto;display:flex;flex-direction:column;gap:12px">
+    <div style="font-size:42px">🔒</div>
+    <b>التطبيق مقفول</b>
+    <span>اكتب الباسورد مرة واحدة وهيفضل فاكره على الجهاز ده.</span>
+    ${wrong ? '<span style="color:#f87171">الباسورد غلط، جرّب تاني</span>' : ''}
+    <input id="pwInput" type="password" autocomplete="current-password" placeholder="الباسورد"
+      style="padding:12px;border-radius:12px;border:1px solid #334155;background:#0f172a;color:inherit;font:inherit;text-align:center">
+    <button type="submit" style="padding:12px;border-radius:12px;border:0;background:#6366f1;color:#fff;font:inherit;font-weight:700;cursor:pointer">افتح</button>
+  </form>`;
+  $("#lockForm").onsubmit = ev => { ev.preventDefault(); const v = $("#pwInput").value; if(!v) return;
+    LS.set("pw", v); $("#main").innerHTML = '<div class="empty">بيفتح…</div>'; renderNav(); load(true); };
+  setTimeout(()=>$("#pwInput")?.focus(), 50);
 }
 function notifyNew(before){
   const oldKeys = new Set();
