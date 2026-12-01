@@ -37,6 +37,14 @@ header{position:sticky;top:0;z-index:10;background:linear-gradient(135deg,var(--
 .top{display:flex;align-items:center;gap:10px;max-width:980px;margin:0 auto}
 .top img{width:34px;height:34px;border-radius:9px}
 .top h1{font-size:18px;margin:0;flex:1;line-height:1.2;min-width:0}
+/* اسم البوت: لمعة خضرا بتعدّي عليه زي شعاع الرادار */
+#appTitle{display:inline-block;background:linear-gradient(100deg,#fff 0%,#fff 38%,#86efac 46%,#d9f99d 50%,#86efac 54%,#fff 62%,#fff 100%);
+  background-size:260% 100%;background-position:100% 0;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+  animation:titleSweep 3.6s ease-in-out infinite, titleIn .7s ease-out both;padding-bottom:2px}
+[dir="rtl"] #appTitle{animation-direction:reverse,normal}
+@keyframes titleSweep{0%,15%{background-position:100% 0}70%,100%{background-position:0% 0}}
+@keyframes titleIn{from{opacity:0;transform:translateY(4px);letter-spacing:1px}to{opacity:1;transform:none;letter-spacing:0}}
+@media (prefers-reduced-motion:reduce){#appTitle{animation:none;color:#fff;-webkit-text-fill-color:#fff;background:none}}
 .top small{display:block;font-size:12px;font-weight:400;opacity:.85;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .icon-btn{background:rgba(255,255,255,.16);border:0;color:#fff;border-radius:10px;height:36px;min-width:36px;padding:0 10px;font-size:15px}
 .icon-btn:active{transform:scale(.96)}
