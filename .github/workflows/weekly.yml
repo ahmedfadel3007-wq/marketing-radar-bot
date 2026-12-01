@@ -1,8 +1,6 @@
 name: "📈 Weekly Marketing Intelligence (الأحد 9:43 ص القاهرة)"
 
 on:
-  schedule:
-    - cron: "43 7 * * 0"          # الأحد 07:43 UTC = 09:43 القاهرة
   workflow_dispatch: {}
 
 permissions:
