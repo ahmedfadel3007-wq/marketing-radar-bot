@@ -1,8 +1,6 @@
 name: "📊 Daily Trends Report (يومي 8:47 ص القاهرة)"
 
 on:
-  schedule:
-    - cron: "47 6 * * *"          # 06:47 UTC = 08:47 القاهرة
   workflow_dispatch: {}
 
 permissions:
