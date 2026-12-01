@@ -7,6 +7,7 @@
 التشغيل:  python relay.py            (عادي)
           python relay.py --dry-run  (يطبع الرسايل بس من غير ما يبعت)
 """
+import base64
 import csv
 import hashlib
 import io
@@ -20,7 +21,10 @@ import urllib.parse
 import urllib.request
 from datetime import datetime, timezone, timedelta
 
-SHEET_ID = os.environ.get("SHEET_ID", "1k1VVrI_O55cvMDKvDjyvxCTflDjM57L4jZF_nAE7GZQ")
+# الاتنين دول بيتحطوا في GitHub Secrets (مش في الكود) عشان محدش يشوفهم
+SHEET_ID = os.environ.get("SHEET_ID", "").strip()          # رقم الشيت السري
+APP_PASSWORD = os.environ.get("APP_PASSWORD", "")          # باسورد التطبيق
+PBKDF2_ITER = 250000
 
 # كل تاب في الشيت: رقمه (gid) وأسامي الأعمدة بالترتيب
 TABS = {
@@ -294,27 +298,48 @@ def save_state(keys):
         json.dump({"keys": keys[-8000:]}, f, ensure_ascii=False, indent=0)
 
 
+def encrypt_payload(payload):
+    """تشفير AES-256-GCM بمفتاح مأخوذ من الباسورد (PBKDF2-SHA256) — التطبيق بيفكّه في المتصفح."""
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    raw = json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+    salt, iv = os.urandom(16), os.urandom(12)
+    key = hashlib.pbkdf2_hmac("sha256", APP_PASSWORD.encode("utf-8"), salt, PBKDF2_ITER, 32)
+    ct = AESGCM(key).encrypt(iv, raw, None)
+    b64 = lambda b: base64.b64encode(b).decode("ascii")
+    return {"v": 1, "enc": "AES-GCM", "kdf": "PBKDF2-SHA256", "iter": PBKDF2_ITER,
+            "salt": b64(salt), "iv": b64(iv), "data": b64(ct)}
+
+
 def write_app_data(data):
-    payload = {k: (v[-KEEP_IN_APP:] if k != "competitors" else v) for k, v in data.items()}
-    old = None
-    if os.path.exists(DATA_FILE):
-        with open(DATA_FILE, encoding="utf-8") as f:
-            try:
-                old = json.load(f)
-            except json.JSONDecodeError:
-                old = None
-    if old and {k: old.get(k) for k in payload} == payload:
-        print("ℹ️ بيانات التطبيق ما اتغيرتش")
+    if not APP_PASSWORD:
+        print("⚠️ مفيش APP_PASSWORD في الـ Secrets — مش هكتب بيانات التطبيق عشان ما تبقاش مكشوفة")
         return
+    payload = {k: (v[-KEEP_IN_APP:] if k != "competitors" else v) for k, v in data.items()}
+    # بصمة للمحتوى (متربوطة بالباسورد) عشان ما نعملش commit لو مفيش جديد
+    fp = hashlib.sha256((APP_PASSWORD + "|" + json.dumps(payload, ensure_ascii=False, sort_keys=True))
+                        .encode("utf-8")).hexdigest()
+    if os.path.exists(DATA_FILE):
+        try:
+            with open(DATA_FILE, encoding="utf-8") as f:
+                if json.load(f).get("fp") == fp:
+                    print("ℹ️ بيانات التطبيق ما اتغيرتش")
+                    return
+        except (json.JSONDecodeError, AttributeError, OSError):
+            pass
     payload["updated"] = datetime.now(CAIRO).strftime("%Y-%m-%d %H:%M")
+    out = encrypt_payload(payload)
+    out["fp"] = fp
     os.makedirs(os.path.dirname(DATA_FILE), exist_ok=True)
     with open(DATA_FILE, "w", encoding="utf-8") as f:
-        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print("✓ اتحدّث docs/data.json")
+        json.dump(out, f, separators=(",", ":"))
+    print("✓ اتحدّث docs/data.json (متشفّر 🔒)")
 
 
 # ---------------------------------------------------------------- main
 def main():
+    if not SHEET_ID:
+        print("⚠️ مفيش SHEET_ID في GitHub Secrets — ضيفه عشان البوت يشتغل. مفيش حاجة اتعملت.")
+        return
     data = read_all()
     state = load_state()
     all_keys = [row_key(t, x) for t in KEY_COLS for x in data.get(t, [])]
