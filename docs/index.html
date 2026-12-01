@@ -105,7 +105,9 @@ nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17p
 .quote{border-inline-start:3px solid var(--brand);padding-block:2px;padding-inline:10px 0;margin:8px 0;color:var(--text);font-size:14px;line-height:1.7}
 .label{font-size:12px;color:var(--muted);font-weight:700;margin-top:8px}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
-.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow)}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;box-shadow:var(--shadow);font:inherit;color:inherit;width:100%;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.stat:active{transform:scale(.96)}
+.stat:hover{border-color:var(--brand)}
 .stat b{display:block;font-size:22px;color:var(--brand)}
 .stat span{font-size:12px;color:var(--muted)}
 .section-title{display:flex;justify-content:space-between;align-items:center;margin:18px 2px 8px}
@@ -218,7 +220,7 @@ const EN = {
   "طلبات شغل ديزاين":"Design job requests", "حركة منافس":"Competitor moves", "تحديثات إعلانية للمنصات":"Platform ad updates",
   "بنتابع":"Tracking", "مفيش نتايج مطابقة 🔍":"No matching results 🔍",
   "لسه مفيش حاجة هنا. أول ما البوت يلاقي جديد هيظهر هنا 👀":"Nothing here yet. New items show up here as soon as the bot finds them 👀",
-  "تنبيه النهارده":"Alerts today", "تريند النهارده":"Trends today", "فكرة النهارده":"Ideas today",
+  "النهارده":"Today", "تنبيه النهارده":"Alerts today", "تريند النهارده":"Trends today", "فكرة النهارده":"Ideas today",
   "الكل ←":"All →", "🔴 أهم التنبيهات":"🔴 Top alerts", "📈 آخر التريندات":"📈 Latest trends", "💡 أفكار جاهزة للتنفيذ":"💡 Ready-to-use ideas",
   "👀 حركة المنافسين":"👀 Competitor moves", "📊 آخر تقرير أسبوعي":"📊 Latest weekly report",
   "لسه مفيش بيانات. أول ما البوت يشتغل هتظهر هنا 👀":"No data yet. It will show up here once the bot runs 👀",
@@ -432,6 +434,7 @@ async function doInstall(){
 /* ---------- صفحات ---------- */
 function chipsFor(t, items){
   let opts = ["الكل"];
+  if(t!=="weekly") opts.push("النهارده");
   if(t==="alerts") opts = opts.concat(["عالية"], [...new Set(items.map(x=>x.category).filter(Boolean))]);
   if(t==="trends") opts = opts.concat(["صاعد","في الذروة","فاشون 4+"]);
   if(t==="ideas")  opts = opts.concat(["لسه","اتنفذت"]);
@@ -441,6 +444,7 @@ function chipsFor(t, items){
 }
 function applyFilter(t, x){
   if(filter==="الكل") return true;
+  if(filter==="النهارده") return String(x.time||x.date||"").startsWith(cairoToday());
   if(t==="alerts") return filter==="عالية" ? x.importance==="عالية" : x.category===filter;
   if(t==="trends") return filter==="فاشون 4+" ? parseInt(x.fashion,10)>=4 : x.stage===filter;
   if(t==="ideas")  { const d = done.has(keyOf("ideas",x)); return filter==="اتنفذت" ? d : !d; }
@@ -474,10 +478,10 @@ function renderHome(){
   const today = cairoToday();
   const cnt = t => list(t).filter(x => String(x.time||x.date||"").startsWith(today)).length;
   let html = `<div class="stats">
-    <div class="stat"><b>${cnt("alerts")}</b><span>${T("تنبيه النهارده")}</span></div>
-    <div class="stat"><b>${cnt("trends")}</b><span>${T("تريند النهارده")}</span></div>
-    <div class="stat"><b>${cnt("ideas")}</b><span>${T("فكرة النهارده")}</span></div>
-    <div class="stat"><b>${cnt("moves")}</b><span>${T("حركة منافس")}</span></div></div>`;
+    <button class="stat" data-go="alerts" data-today><b>${cnt("alerts")}</b><span>${T("تنبيه النهارده")}</span></button>
+    <button class="stat" data-go="trends" data-today><b>${cnt("trends")}</b><span>${T("تريند النهارده")}</span></button>
+    <button class="stat" data-go="ideas" data-today><b>${cnt("ideas")}</b><span>${T("فكرة النهارده")}</span></button>
+    <button class="stat" data-go="moves" data-today><b>${cnt("moves")}</b><span>${T("حركة منافس")}</span></button></div>`;
   const hi = list("alerts").filter(x=>x.importance==="عالية").slice(0,3);
   const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${T(title)}</h2><button data-go="${t}">${T("الكل ←")}</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
   html += sec("alerts","🔴 أهم التنبيهات", hi.length? hi : list("alerts").slice(0,3));
@@ -607,7 +611,7 @@ document.addEventListener("click", e=>{
   if(b.hasAttribute("data-install")){ doInstall(); return; }
   if(b.hasAttribute("data-hideinstall")){ LS.set("hideInstall", true); render(); return; }
   if(b.dataset.tab){ markTabSeen(tab); tab = b.dataset.tab; filter = "الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
-  else if(b.dataset.go){ markTabSeen(tab); tab = b.dataset.go; filter="الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
+  else if(b.dataset.go){ markTabSeen(tab); tab = b.dataset.go; filter = b.hasAttribute("data-today") ? "النهارده" : "الكل"; location.hash = tab; render(); markTabSeen(tab); window.scrollTo(0,0); }
   else if(b.dataset.filter){ filter = b.dataset.filter; render(); }
   else if(b.dataset.copy){ navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast(T("اتنسخ ✓"))).catch(()=>toast(T("مقدرتش أنسخ"))); }
   else if(b.dataset.done){ const k=b.dataset.done; done.has(k)? done.delete(k) : done.add(k); LS.set("doneIdeas",[...done]); render(); }
