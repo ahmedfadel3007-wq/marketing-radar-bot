@@ -116,6 +116,12 @@ nav .dot{position:absolute;top:0;left:calc(50% - 16px);min-width:17px;height:17p
 .empty{text-align:center;color:var(--muted);padding:40px 10px;line-height:1.9}
 .score{letter-spacing:1px}
 pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-size:14.5px}
+.report .lines{white-space:pre-wrap;line-height:1.9;font-size:14.5px;unicode-bidi:plaintext;text-align:start;overflow-wrap:anywhere}
+.report .lines a{color:var(--brand);text-decoration:none;font-weight:600;font-size:13px}
+.report .rsec{border-top:1px solid var(--line);padding:12px 2px 6px}
+.report h5{margin:0 0 6px;font-size:15px}
+.report{margin-bottom:12px}
+.small-btn.primary-btn{background:var(--brand);color:#fff;border-color:transparent}
 .banner{background:var(--amber-soft);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:13.5px;margin-bottom:12px;line-height:1.7}
 .toast{position:fixed;bottom:calc(88px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#111827;color:#fff;padding:9px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
@@ -225,6 +231,7 @@ try{var _t=JSON.parse(localStorage.getItem("theme"));document.documentElement.da
 "use strict";
 const TABS = [
   {id:"home",   icon:"🏠", label:"الرئيسية"},
+  {id:"daily",  icon:"📰", label:"اليومي"},
   {id:"alerts", icon:"🔔", label:"التنبيهات"},
   {id:"trends", icon:"📈", label:"التريندات"},
   {id:"ideas",  icon:"💡", label:"الأفكار"},
@@ -236,7 +243,11 @@ let LANG = (()=>{ try{ return JSON.parse(localStorage.getItem("lang")) === "en" 
 const EN = {
   "رادار الماركتينج":"Marketing Radar", "بيحمّل…":"Loading…", "ابحث في كل التقارير…":"Search all reports…",
   "دوس على الرادار عشان يدوّر على الجديد":"Tap the radar to scan for new items", "تحديث":"Refresh", "الإشعارات":"Notifications",
-  "الرئيسية":"Home", "التنبيهات":"Alerts", "التريندات":"Trends", "الأفكار":"Ideas", "المنافسين":"Competitors", "الأسبوعي":"Weekly",
+  "الرئيسية":"Home", "التنبيهات":"Alerts", "التريندات":"Trends", "الأفكار":"Ideas", "المنافسين":"Competitors", "الأسبوعي":"Weekly", "اليومي":"Daily",
+  "التقرير اليومي":"Daily report", "📰 تقرير النهارده":"📰 Today's report", "📖 اقرا التقرير كامل":"📖 Read full report",
+  "💼 طلبات شغل ديزاين":"💼 Design job requests", "🎨 تريندات الديزاين والإعلانات":"🎨 Design & ad trends",
+  "💡 أفكار جاهزة للتصميم":"💡 Ready-to-design ideas", "📣 الحملات والمنافسين":"📣 Campaigns & competitors",
+  "✅ الخطوات الجاية":"✅ Next actions", "📤 شارك التقرير":"📤 Share report", "الملخص":"Summary",
   "جديد":"New", "المصدر":"Source", "الخطوة الجاية":"Next step", "مناسب للفاشون":"Fashion fit", "ليه طالع":"Why it's rising",
   "إزاي تستغله":"How to use it", "مبنية على":"Based on", "🎬 الهوك":"🎬 Hook", "✍️ الكابشن":"✍️ Caption",
   "انسخ الهوك":"Copy hook", "انسخ الكابشن":"Copy caption", "✅ اتنفذت":"✅ Done", "☐ علّم إنها اتنفذت":"☐ Mark as done",
@@ -303,7 +314,7 @@ function applyTheme(){
   const lbl = T(dark ? "الوضع النهاري" : "الوضع الليلي"); b.title = lbl; b.setAttribute("aria-label", lbl);
   document.querySelector('meta[name="theme-color"]')?.setAttribute("content", dark ? "#0d1017" : "#4f46e5");
 }
-const KEYS = {alerts:["time","title","link"], trends:["date","trend"], ideas:["date","idea"], moves:["date","brand","details"], weekly:["week"]};
+const KEYS = {alerts:["time","title","link"], trends:["date","trend"], ideas:["date","idea"], moves:["date","brand","details"], weekly:["week"], daily:["date"]};
 const LS = {
   get(k, d){ try{ const v = localStorage.getItem(k); return v==null? d : JSON.parse(v);}catch(e){return d;} },
   set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch(e){} }
@@ -389,12 +400,38 @@ function cardWeekly(x){
     ${x.actions? `<div class="next"><b>${T("✅ الخطوات الجاية:")}</b><pre class="lines">${esc(x.actions)}</pre></div>`:""}
     ${s? `<div class="row"><a class="link" href="${esc(s)}" target="_blank" rel="noopener">${T("📄 التقرير الكامل")}</a></div>`:""}</div>`;
 }
+const DAILY_SECS = [["jobs","💼 طلبات شغل ديزاين"],["design","🎨 تريندات الديزاين والإعلانات"],["ideas","💡 أفكار جاهزة للتصميم"],["campaigns","📣 الحملات والمنافسين"],["actions","✅ الخطوات الجاية"]];
+function linkify(s){ return esc(s).replace(/https?:\/\/[^\s<]+/g, u => `<a href="${u}" target="_blank" rel="noopener">🔗 ${esc(host(u.replace(/&amp;/g,"&"))||u)}</a>`); }
+function lineCount(v){ return String(v||"").split("\n").filter(l=>/^\s*(•|\d+[.)-])/.test(l)).length; }
+function cardDaily(x){
+  const counts = DAILY_SECS.map(([k,l])=>{ const n = lineCount(x[k]); return n ? `<span class="tag">${l.split(" ")[0]} ${n}</span>` : ""; }).join("");
+  return `<div class="card">
+    <div class="meta">${newTag("daily",x)}<span class="tag">${T("التقرير اليومي")}</span><span>· ${esc(x.date)}</span></div>
+    <h3>📰 ${esc(x.headline || T("التقرير اليومي") + " " + (x.date||""))}</h3>
+    ${x.summary? `<pre class="lines">${esc(x.summary)}</pre>`:""}
+    ${counts? `<div class="meta">${counts}</div>`:""}
+    <div class="row"><button class="small-btn primary-btn" data-report>${T("📖 اقرا التقرير كامل")}</button></div></div>`;
+}
+function openReport(id){
+  const x = findItem("daily", id); if(!x) return;
+  const url = deepLink("daily", id), title = T("التقرير اليومي") + " — " + (x.date||"");
+  const text = title + (x.headline ? "\n" + x.headline : "") + (x.summary ? "\n\n" + x.summary : "") + (x.actions ? "\n\n" + T("✅ الخطوات الجاية") + "\n" + x.actions : "");
+  SHARE = {title, text, url};
+  openSheet(`<div class="report">
+    <div class="src">${esc(title)}</div>
+    <h4 style="font-size:18px">📰 ${esc(x.headline || title)}</h4>
+    ${x.summary? `<div class="rsec"><div class="label">${T("الملخص")}</div><div class="lines">${linkify(x.summary)}</div></div>`:""}
+    ${DAILY_SECS.map(([k,l])=> x[k] ? `<div class="rsec"><h5>${T(l)}</h5><div class="lines">${linkify(x[k])}</div></div>` : "").join("")}
+    </div>
+    <button class="act primary" data-sheetfor="${esc(id)}"><i>📤</i>${T("📤 شارك التقرير").replace("📤 ","")}</button>
+    <button class="act cancel" data-close>${T("إلغاء")}</button>`);
+}
 function idOf(t, x){ let h = 2166136261; const s = keyOf(t, x); for(let i=0;i<s.length;i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return (h>>>0).toString(36); }
 const wrapCard = (t, fn) => x => fn(x).replace('<div class="card">',
   `<div class="card" data-t="${t}" data-id="${idOf(t,x)}"><button class="more" data-sheet aria-label="${T("مشاركة")}" title="${T("مشاركة")}">⤴</button>`);
-const CARD = {alerts:wrapCard("alerts",cardAlert), trends:wrapCard("trends",cardTrend), ideas:wrapCard("ideas",cardIdea), moves:wrapCard("moves",cardMove), weekly:wrapCard("weekly",cardWeekly)};
+const CARD = {alerts:wrapCard("alerts",cardAlert), trends:wrapCard("trends",cardTrend), ideas:wrapCard("ideas",cardIdea), moves:wrapCard("moves",cardMove), weekly:wrapCard("weekly",cardWeekly), daily:wrapCard("daily",cardDaily)};
 function findItem(t, id){ return list(t).find(x => idOf(t,x) === id); }
-function itemTitle(x){ return x.title || x.trend || x.idea || (x.brand ? x.brand + (x.move ? " — " + x.move : "") : "") || (T("التقرير الأسبوعي") + " " + (x.week||"")); }
+function itemTitle(x){ return (x.headline ? "📰 " + T("التقرير اليومي") + " " + (x.date||"") + ": " + x.headline : "") || x.title || x.trend || x.idea || (x.brand ? x.brand + (x.move ? " — " + x.move : "") : "") || (T("التقرير الأسبوعي") + " " + (x.week||"")); }
 function itemText(x){ return x.summary || x.why || x.how || x.hook || x.details || ""; }
 function deepLink(t, id){ return location.origin + location.pathname + "#" + t + "/" + id; }
 function focusPending(){
@@ -402,6 +439,7 @@ function focusPending(){
   const el = document.querySelector(`.card[data-id="${CSS.escape(pendingItem)}"]`);
   if(!el) return;
   pendingItem = "";
+  if(el.dataset.t === "daily" && $("#sheetBg").hidden) setTimeout(()=>openReport(el.dataset.id), 350);
   setTimeout(()=>{ el.scrollIntoView({behavior:"smooth", block:"center"}); el.classList.add("flash"); setTimeout(()=>el.classList.remove("flash"), 3400); }, 120);
 }
 /* ---------- شيت الفتح والمشاركة ---------- */
@@ -529,7 +567,7 @@ function renderList(t){
 function renderHome(){
   if(query) { // البحث في الرئيسية = بحث في كل حاجة
     let html = "";
-    for(const t of ["alerts","trends","ideas","moves","weekly"]){
+    for(const t of ["daily","alerts","trends","ideas","moves","weekly"]){
       const r = list(t).filter(matches);
       if(r.length){ html += `<div class="section-title"><h2>${TABS.find(x=>x.id===t).icon} ${T(TABS.find(x=>x.id===t).label)} (${r.length})</h2></div>` + r.slice(0,20).map(CARD[t]).join(""); }
     }
@@ -544,6 +582,7 @@ function renderHome(){
     <button class="stat" data-go="moves" data-today><b>${cnt("moves")}</b><span>${T("حركة منافس")}</span></button></div>`;
   const hi = list("alerts").filter(x=>x.importance==="عالية").slice(0,3);
   const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${T(title)}</h2><button data-go="${t}">${T("الكل ←")}</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
+  html += sec("daily","📰 تقرير النهارده", list("daily").slice(0,1));
   html += sec("alerts","🔴 أهم التنبيهات", hi.length? hi : list("alerts").slice(0,3));
   html += sec("trends","📈 آخر التريندات", list("trends").slice(0,4));
   html += sec("ideas","💡 أفكار جاهزة للتنفيذ", list("ideas").filter(x=>!done.has(keyOf("ideas",x))).slice(0,4));
@@ -648,7 +687,7 @@ function notifyNew(before){
   toast(TN(fresh.length,"fresh"));
   if("Notification" in window && Notification.permission==="granted"){
     const [t,x] = fresh[0];
-    const title = x.title || x.trend || x.idea || (x.brand? x.brand+" — "+(x.move||"") : "") || (T("التقرير الأسبوعي") + " " + (x.week||""));
+    const title = itemTitle(x) || x.title || x.trend || x.idea || (x.brand? x.brand+" — "+(x.move||"") : "") || (T("التقرير الأسبوعي") + " " + (x.week||""));
     const body = fresh.length>1 ? TN(fresh.length-1,"more") : (x.summary || x.how || x.hook || x.details || "");
     navigator.serviceWorker?.ready.then(reg => reg.showNotification(T("رادار الماركتينج") + ": " + title, {body, icon:"icon-192.png", badge:"icon-192.png", tag:"radar", data:{tab:t}}))
       .catch(()=>{ try{ new Notification(title,{body}); }catch(e){} });
@@ -664,10 +703,12 @@ document.addEventListener("click", e=>{
   const b = e.target.closest("button");
   if(!b){ // دوسة على الكارت نفسه = افتح شيت الفتح والمشاركة
     const c = e.target.closest(".card[data-id]");
-    if(c && !e.target.closest("a") && !String(getSelection()||"")) openItemSheet(c.dataset.t, c.dataset.id);
+    if(c && !e.target.closest("a") && !String(getSelection()||"")) (c.dataset.t === "daily" ? openReport(c.dataset.id) : openItemSheet(c.dataset.t, c.dataset.id));
     return;
   }
   if(b.hasAttribute("data-sheet")){ const c = b.closest(".card[data-id]"); if(c) openItemSheet(c.dataset.t, c.dataset.id); return; }
+  if(b.hasAttribute("data-report")){ const c = b.closest(".card[data-id]"); if(c) openReport(c.dataset.id); return; }
+  if(b.dataset.sheetfor){ const id = b.dataset.sheetfor; closeSheet(); setTimeout(()=>openItemSheet("daily", id), 240); return; }
   if(b.dataset.share){ doShare(b.dataset.share); return; }
   if(b.id === "menuBtn"){ openDrawer(); return; }
   if(b.dataset.drsec){ const el = $("#dr-" + b.dataset.drsec); el.hidden = !el.hidden; b.classList.toggle("on", !el.hidden); return; }
