@@ -375,6 +375,9 @@ def write_app_data(data):
 
 # ---------------------------------------------------------------- main
 def main():
+    if "--test" in sys.argv:
+        deliver("✅ **تجربة اتصال** — رادار الماركتينج واصل هنا تمام 👌")
+        return
     if not SHEET_ID:
         print("⚠️ مفيش SHEET_ID في GitHub Secrets — ضيفه عشان البوت يشتغل. مفيش حاجة اتعملت.")
         return
