@@ -2,7 +2,7 @@ name: "📡 Relay (ببلاش: الشيت ← ديسكورد/تليجرام + ا
 
 on:
   schedule:
-    - cron: "7,27,47 * * * *"      # كل 20 دقيقة
+    - cron: "3,23,43 * * * *"      # كل 20 دقيقة (يعيد تسجيل التايمر)
   workflow_dispatch: {}            # زرار Run workflow للتشغيل اليدوي
 
 permissions:
