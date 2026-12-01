@@ -1,8 +1,6 @@
 name: "🔔 Alerts (كل ساعة)"
 
 on:
-  schedule:
-    - cron: "51 * * * *"          # كل ساعة على الدقيقة 51 (UTC)
   workflow_dispatch: {}            # زرار Run workflow للتشغيل اليدوي
 
 permissions:
