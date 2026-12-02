@@ -1,5 +1,5 @@
 // Marketing radar PWA service worker. Bump VERSION whenever index.html data changes.
-const VERSION = "radar-v2";
+const VERSION = "radar-v4";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {

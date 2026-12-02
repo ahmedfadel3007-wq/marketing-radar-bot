@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>رادار السوق</title>
-<meta name="description" content="رادار السوق: إعلانات وتريندات وأفكار في الفاشون والأكل والمشروبات والتصميم والباكدجينج">
+<title>رادار الماركتينج</title>
+<meta name="description" content="رادار الماركتينج: إعلانات وتريندات وأفكار في الفاشون والأكل والمشروبات والتصميم والباكدجينج">
 <meta name="theme-color" content="#4f46e5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="رادار السوق">
+<meta name="apple-mobile-web-app-title" content="رادار الماركتينج">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -253,6 +253,15 @@ button,a{-webkit-tap-highlight-color:transparent}
 .page-p{color:var(--muted);font-size:14px;line-height:1.8;margin:0 2px 14px}
 .ibox{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 .pf-sub{font-size:12px;color:var(--muted);margin:0 2px 6px}
+.card h3,.card p,.quote,.sheet h4{unicode-bidi:normal;text-align:start}
+.fpanel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 14px 6px;margin-bottom:14px}
+.fpanel>summary{cursor:pointer;font-weight:800;font-size:15.5px;padding:10px 0;list-style:none;display:flex;align-items:center;gap:8px}
+.fpanel>summary::-webkit-details-marker{display:none}
+.fpanel>summary::after{content:"−";margin-inline-start:auto;color:var(--muted);font-size:20px;font-weight:400}
+.fpanel:not([open])>summary::after{content:"+"}
+.fpanel .zoneform{margin:2px 0 12px}
+.fpanel .zoneform input{padding:7px 10px;font-size:14px}
+.fpanel .zadd{padding:7px 12px;font-size:13px}
 </style>
 <script>
 try{var _t=JSON.parse(localStorage.getItem("theme"));document.documentElement.dataset.theme=(_t==="dark"||_t==="light")?_t:(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");}catch(e){document.documentElement.dataset.theme="light";}
@@ -264,7 +273,7 @@ try{var _t=JSON.parse(localStorage.getItem("theme"));document.documentElement.da
     <button class="radar" id="radarBtn" title="دوس على الرادار عشان يدوّر على الجديد" aria-label="تحديث">
       <span class="rings"></span><span class="sweep"></span><span class="blip b1"></span><span class="blip b2"></span><span class="blip b3"></span><span class="core"></span>
     </button>
-    <h1><span id="appTitle">رادار السوق</span> <small id="updated"></small></h1>
+    <h1><span id="appTitle">رادار الماركتينج</span> <small id="updated"></small></h1>
     <button class="icon-btn" id="themeBtn" title="الوضع الليلي" aria-label="الوضع الليلي">🌙</button>
     <button class="icon-btn lang-btn" id="langBtn" title="English" aria-label="English">EN</button>
     <button class="icon-btn" id="notifBtn" title="التنبيهات" aria-label="التنبيهات">🔔</button>
@@ -333,13 +342,12 @@ const TABS = [
   {id:"ad",      icon:"📣", label:"الإعلانات"},
   {id:"tr",      icon:"📈", label:"التريندات"},
   {id:"ix",      icon:"💡", label:"الأفكار"},
-  {id:"filters", icon:"🎛️", label:"الفلاتر"},
 ];
 const TAB_TITLE = {ad:"الإعلانات والحملات", tr:"التريندات وتحديثات المنصات", ix:"أفكار جاهزة للتنفيذ"};
 /* ---------- اللغة: عربي / English (الواجهة بس، المحتوى عربي) ---------- */
 let LANG = (()=>{ try{ return JSON.parse(localStorage.getItem("lang")) === "en" ? "en" : "ar"; }catch(e){ return "ar"; } })();
 const EN = {
-  "رادار السوق":"Market Radar","ابحث بكلمة أو هاشتاج، مثال: Gulfood":"Search a word or hashtag, e.g. Gulfood",
+  "رادار الماركتينج":"Marketing Radar","ابحث بكلمة أو هاشتاج، مثال: Gulfood":"Search a word or hashtag, e.g. Gulfood",
   "دوس على الرادار عشان يدوّر على الجديد":"Tap the radar to scan for new items","تحديث":"Refresh","التنبيهات":"Alerts","القايمة":"Menu",
   "الرئيسية":"Home","الإعلانات":"Ads","التريندات":"Trends","الأفكار":"Ideas","الفلاتر":"Filters",
   "الإعلانات والحملات":"Ads & campaigns","التريندات وتحديثات المنصات":"Trends & platform updates","أفكار جاهزة للتنفيذ":"Ready-to-use ideas",
@@ -366,9 +374,9 @@ const EN = {
   "على الآيفون: من سفاري دوس على زرار المشاركة ⬆️ وبعدين «إضافة إلى الشاشة الرئيسية».":"On iPhone: in Safari tap Share ⬆️ then “Add to Home Screen”.",
   "على الماك: من سفاري اختار File ← Add to Dock، أو من كروم دوس على أيقونة التثبيت في شريط العنوان.":"On Mac: in Safari choose File → Add to Dock, or in Chrome click the install icon in the address bar.",
   "من قايمة البراوزر (⋮) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».":"From the browser menu (⋮) choose “Install app” or “Add to Home screen”.",
-  "التطبيق اتنزّل ✓":"App installed ✓","المصدر:":"Source:","افتحه في رادار السوق:":"Open it in Market Radar:",
+  "التطبيق اتنزّل ✓":"App installed ✓","المصدر:":"Source:","افتحه في رادار الماركتينج:":"Open it in Marketing Radar:",
   "الوضع الليلي":"Dark mode","الوضع النهاري":"Light mode","نبذة عن الرادار":"About the radar","عن المطور":"About the developer",
-  "ABOUT_BOT":"Market Radar scans the market every hour for fashion, food & beverages, and design & packaging across Australia, UAE, Oman, Asia and Europe: brand campaigns and ads, trends, competitor moves and ready-to-use ideas. Filter by sector, region, platform or hashtag.",
+  "ABOUT_BOT":"Marketing Radar scans the market every hour for fashion, food & beverages, and design & packaging across Australia, UAE, Oman, Asia and Europe: brand campaigns and ads, trends, competitor moves and ready-to-use ideas. Filter by sector, region, platform or hashtag.",
   "ABOUT_DEV":"Designed and built by Eng. Ahmed Fadel.",
   "التنبيهات الفورية":"Instant alerts","كل تحديث جديد بيوصلك لوحده من غير ما تفتح التطبيق:":"Every new update reaches you on its own, without opening the app:",
   "✈️ تليجرام: بوت Marketing Radar":"✈️ Telegram: Marketing Radar bot","📧 إيميل: ملخص كل تحديث جديد":"📧 Email: a summary of each new update","💬 ديسكورد: السيرفر بتاع الفريق":"💬 Discord: the team server",
@@ -376,7 +384,7 @@ const EN = {
   "الرادار شغال ✓ آخر تحديث: ":"Radar is on ✓ Last update: ","جاري البحث…":"Scanning…",
   "الفلاتر شغالة":"Filters active","فلتر":"filter",
 };
-const AR = { ABOUT_BOT:"رادار السوق بيلفّ على السوق كل ساعة في الفاشون، الأكل والمشروبات، والتصميم والباكدجينج، في أستراليا والإمارات وعُمان وآسيا وأوروبا: حملات وإعلانات البراندات، التريندات، حركة المنافسين، وأفكار جاهزة للتنفيذ. تقدر تفلتر بالمجال أو المنطقة أو المنصة أو الهاشتاج.", ABOUT_DEV:"تصميم وتنفيذ م. أحمد فاضل." };
+const AR = { ABOUT_BOT:"رادار الماركتينج بيلفّ على السوق كل ساعة في الفاشون، الأكل والمشروبات، والتصميم والباكدجينج، في أستراليا والإمارات وعُمان وآسيا وأوروبا: حملات وإعلانات البراندات، التريندات، حركة المنافسين، وأفكار جاهزة للتنفيذ. تقدر تفلتر بالمجال أو المنطقة أو المنصة أو الهاشتاج.", ABOUT_DEV:"تصميم وتنفيذ م. أحمد فاضل." };
 const T = s => (LANG === "en" && EN[s] != null) ? EN[s] : (AR[s] ?? s);
 const $ = s => document.querySelector(s);
 const LS = {
@@ -454,10 +462,15 @@ const CARD = {ad:cardItem, tr:cardItem, ix:cardIdea};
 function chip(label, kind, val, on, n, focus){
   return `<button class="chip ${on?"on":""}${focus?" focus":""}" data-fk="${kind}" data-fv="${esc(val==null?"":val)}" aria-pressed="${on}"><bdi>${esc(T(label))}</bdi><span class="n">${n}</span></button>`;
 }
+const ADD_UI = {
+  sector:["مجال جديد","مثال: إلكترونيات","+ إضافة مجال"], place:["منطقة جديدة","مثال: كندا","+ إضافة منطقة"],
+  platform:["منصة جديدة","مثال: Kwai","+ إضافة منصة"], tag:["هاشتاج جديد للمتابعة","مثال: #Gulfood2027","+ إضافة هاشتاج"],
+};
 function chipRow(kind, title, allLabel){
-  const o = k => ({[k]:null});
   const cur = state[kind];
   const cnt = v => count(x => matches(x, {[kind]:v}));
+  const isCustom = v => CUSTOM[kind].list.indexOf(v) >= 0 && CUSTOM[kind].base.indexOf(v) < 0;
+  const withDel = (v, html) => isCustom(v) ? `<span class="zwrap">${html}<button class="zdel" data-del="${kind}" data-v="${esc(v)}" aria-label="${T("حذف")} ${esc(v)}">×</button></span>` : html;
   let h = `<div class="fgroup"><div class="label" style="margin-top:2px">${T(title)}</div><div class="chips">`;
   h += chip(allLabel, kind, null, cur===null, cnt(null), false);
   if(kind==="tag"){
@@ -466,16 +479,16 @@ function chipRow(kind, title, allLabel){
     const top = Object.keys(tc).sort((a,b)=>tc[b]-tc[a]||(a<b?-1:1)).slice(0,14);
     const base = BASE_TAGS.filter(t => CUSTOM.tag.list.indexOf(t)<0);
     const seen = new Set();
-    base.concat(CUSTOM.tag.list, top).forEach(t => { if(seen.has(t)) return; seen.add(t); h += chip(t, kind, t, cur===t, tc[t]||0, base.indexOf(t)>=0); });
+    base.concat(CUSTOM.tag.list, top).forEach(t => { if(seen.has(t)) return; seen.add(t); h += withDel(t, chip(t, kind, t, cur===t, tc[t]||0, base.indexOf(t)>=0)); });
   } else {
-    allOf(kind).forEach(v => { h += chip(v, kind, v, cur===v, cnt(v), false); });
+    allOf(kind).forEach(v => { h += withDel(v, chip(v, kind, v, cur===v, cnt(v), false)); });
   }
-  return h + `</div></div>`;
+  const u = ADD_UI[kind];
+  return h + `</div><form class="zoneform" data-add="${kind}" autocomplete="off"><input type="text" maxlength="40" placeholder="${esc(T(u[1]))}" aria-label="${esc(T(u[0]))}"><button type="submit" class="zadd">${T(u[2])}</button></form></div>`;
 }
-function filterBar(full){
-  let h = chipRow("sector","المجال","الكل") + chipRow("place","المنطقة","كل الأماكن");
-  if(full) h += chipRow("platform","المنصة","كل المنصات") + chipRow("tag","الهاشتاجات","كل الهاشتاجات");
-  return h;
+function filterBar(){
+  return `<details class="fpanel" id="fpanel" ${LS.get("fpanelClosed", false) ? "" : "open"}><summary>🎛️ ${T("الفلاتر")}${filtersOn() ? ` <span class="tag">${T("الفلاتر شغالة")}</span>` : ""}</summary>`
+    + chipRow("sector","المجال","الكل") + chipRow("place","المنطقة","كل الأماكن") + chipRow("platform","المنصة","كل المنصات") + chipRow("tag","الهاشتاجات","كل الهاشتاجات") + `</details>`;
 }
 function statusLine(n){
   const parts = [state.sector,state.place,state.platform,state.tag].filter(Boolean).map(T);
@@ -497,13 +510,13 @@ function xsBox(){
 /* ---------- صفحات ---------- */
 function renderList(t){
   const items = pick(t);
-  let html = filterBar(true) + statusLine(items.length) + xsBox();
+  let html = filterBar() + statusLine(items.length) + xsBox();
   html += items.length ? `<div class="grid2">${items.map(CARD[t]).join("")}</div>` : `<div class="empty">${T("مفيش نتايج للفلتر ده في القسم ده. جرّب «الكل» أو قسم تاني.")}</div>`;
   return html;
 }
 function renderHome(){
   if(state.q.trim()){
-    let h = filterBar(false) + xsBox(), any = false;
+    let h = filterBar() + xsBox(), any = false;
     for(const x of ["ad","tr","ix"]){
       const r = pick(x); if(!r.length) continue; any = true;
       const tb = TABS.find(z=>z.id===x);
@@ -512,11 +525,11 @@ function renderHome(){
     return any ? h : h + `<div class="empty">${T("مفيش نتايج مطابقة 🔍")}</div>`;
   }
   const tg = new Set(); D.forEach(it => { if(matches(it)) (it.tg||[]).forEach(x=>tg.add(x)); });
-  let html = filterBar(false) + `<div class="stats">
+  let html = filterBar() + (filtersOn() ? statusLine(D.filter(x=>matches(x)).length) : "") + xsBox() + `<div class="stats">
     <button class="stat" data-go="ad"><b>${pick("ad").length}</b><span>${T("الإعلانات")}</span></button>
     <button class="stat" data-go="tr"><b>${pick("tr").length}</b><span>${T("التريندات")}</span></button>
     <button class="stat" data-go="ix"><b>${pick("ix").length}</b><span>${T("الأفكار")}</span></button>
-    <button class="stat" data-go="filters"><b>${tg.size}</b><span>${T("هاشتاج بنتابعه")}</span></button></div>`;
+    <button class="stat" data-go="ad"><b>${tg.size}</b><span>${T("هاشتاج بنتابعه")}</span></button></div>`;
   const sec = (t, title, items) => items.length ? `<div class="section-title"><h2>${T(title)}</h2><button data-go="${t}">${T("الكل ←")}</button></div><div class="grid2">${items.map(CARD[t]).join("")}</div>` : "";
   const hi = sorted(D.filter(x => matches(x) && x.im==="عالية")).slice(0,3);
   if(hi.length) html += `<div class="section-title"><h2>${T("🔴 أهم المستجدات")}</h2></div><div class="grid2">${hi.map(cardItem).join("")}</div>`;
@@ -525,20 +538,6 @@ function renderHome(){
   html += sec("ix","💡 أفكار جاهزة للتنفيذ", pick("ix").filter(x=>!done.has(idOf(x))).slice(0,4));
   if(!hi.length && !pick("ad").length && !pick("tr").length && !pick("ix").length) html += `<div class="empty">${T("مفيش نتايج مطابقة 🔍")}</div>`;
   return html;
-}
-function formHtml(kind, label, ph, btn){
-  const cust = CUSTOM[kind].list;
-  return `<div class="fgroup"><div class="label" style="margin-top:6px">${T(label)}</div>
-    <div class="chips">${allOf(kind).map(v => CUSTOM[kind].base.indexOf(v)>=0 ? `<span class="chip" style="cursor:default">${esc(T(v))}</span>` :
-      `<span class="zwrap"><span class="chip on" style="cursor:default"><bdi>${esc(v)}</bdi></span><button class="zdel" data-del="${kind}" data-v="${esc(v)}" aria-label="${T("حذف")} ${esc(v)}">×</button></span>`).join("")}</div>
-    <form class="zoneform" data-add="${kind}" autocomplete="off">
-      <input type="text" maxlength="40" placeholder="${esc(T(ph))}" aria-label="${esc(T(label))}">
-      <button type="submit" class="zadd">${T(btn)}</button></form></div>`;
-}
-function renderFilters(){
-  return `<h2 class="page-h">🎛️ ${T("الفلاتر والإضافة")}</h2><p class="page-p">${T("تقدر تضيف أي مجال أو منطقة أو منصة أو هاشتاج. اللي بتضيفه بيتحفظ على جهازك بس، وبتشيله بعلامة ×.")}</p>`
-    + formHtml("sector","مجال جديد","مثال: إلكترونيات","+ إضافة مجال") + formHtml("place","منطقة جديدة","مثال: كندا","+ إضافة منطقة")
-    + formHtml("platform","منصة جديدة","مثال: Kwai","+ إضافة منصة") + formHtml("tag","هاشتاج جديد للمتابعة","مثال: #Gulfood2027","+ إضافة هاشتاج");
 }
 function renderNav(){
   $("#nav").innerHTML = TABS.map(t => `<button class="${t.id===tab?"on":""}" data-tab="${t.id}"><b>${t.icon}</b>${T(t.label)}</button>`).join("");
@@ -553,7 +552,7 @@ function render(){
     const cur = pick(tab).length;
     if(!cur){ for(const x of ["ad","tr","ix"]) if(pick(x).length){ tab = x; renderNav(); break; } }
   }
-  html += tab==="home" ? renderHome() : tab==="filters" ? renderFilters() : renderList(tab);
+  html += tab==="home" ? renderHome() : renderList(tab);
   $("#main").innerHTML = html;
   focusPending();
 }
@@ -573,9 +572,9 @@ function openSheet(html){
 function closeSheet(){ const bg = $("#sheetBg"); bg.classList.remove("show"); document.body.style.overflow = ""; setTimeout(()=>{ bg.hidden = true; }, 220); }
 function openDrawer(){
   $("#drawer").innerHTML = `
-    <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>${T("رادار السوق")}</b><span>${T("فاشون · أكل ومشروبات · تصميم وباكدجينج")}</span></div>
+    <div class="dr-head"><img src="icons/icon-192.png" alt=""><div><b>${T("رادار الماركتينج")}</b><span>${T("فاشون · أكل ومشروبات · تصميم وباكدجينج")}</span></div>
       <button class="dr-x" data-drclose aria-label="${T("إلغاء")}">✕</button></div>
-    <button class="dr-item" data-drgo="filters"><i>🎛️</i>${T("الفلاتر والإضافة")}</button>
+    <button class="dr-item" data-drgo="fpanel"><i>🎛️</i>${T("الفلاتر والإضافة")}</button>
     <button class="dr-item" data-drgo="alerts"><i>🔔</i>${T("التنبيهات الفورية")}</button>
     ${canInstall() ? `<button class="dr-item" data-drgo="install"><i>📲</i>${T("📲 نزّل التطبيق على شاشتك").replace("📲 ","")}</button>` : ""}
     <button class="dr-item" data-drsec="about"><i>📡</i>${T("نبذة عن الرادار")}<em></em></button>
@@ -594,7 +593,7 @@ function openAlerts(){
 }
 function openItemSheet(id){
   const x = findItem(id); if(!x) return;
-  const src = safeUrl(x.l), url = deepLink(tab==="home"||tab==="filters" ? "ad" : tab, id), title = x.ti;
+  const src = safeUrl(x.l), url = deepLink(tab==="home" ? "ad" : tab, id), title = x.ti;
   const body = x.sm || x.i || "";
   const text = title + (body ? "\n\n" + (body.length > 280 ? body.slice(0, 277) + "…" : body) : "") + (src ? "\n\n" + T("المصدر:") + " " + src : "");
   SHARE = {title, text, url};
@@ -614,7 +613,7 @@ function openItemSheet(id){
 }
 function doShare(kind){
   if(!SHARE) return;
-  const {title, text, url} = SHARE, full = text + "\n\n" + T("افتحه في رادار السوق:") + " " + url;
+  const {title, text, url} = SHARE, full = text + "\n\n" + T("افتحه في رادار الماركتينج:") + " " + url;
   const go = u => window.open(u, "_blank", "noopener"), E = encodeURIComponent;
   if(kind === "native"){ navigator.share({title, text, url}).then(closeSheet).catch(()=>{}); return; }
   if(kind === "whatsapp") go("https://wa.me/?text=" + E(full));
@@ -652,7 +651,7 @@ function applyTheme(){
 }
 function applyLang(){
   const h = document.documentElement; h.lang = LANG; h.dir = LANG === "en" ? "ltr" : "rtl";
-  document.title = T("رادار السوق"); $("#appTitle").textContent = T("رادار السوق");
+  document.title = T("رادار الماركتينج"); $("#appTitle").textContent = T("رادار الماركتينج");
   $("#q").placeholder = T("ابحث بكلمة أو هاشتاج، مثال: Gulfood");
   const rb = $("#radarBtn"); rb.title = T("دوس على الرادار عشان يدوّر على الجديد"); rb.setAttribute("aria-label", T("تحديث"));
   $("#notifBtn").title = T("التنبيهات"); $("#menuBtn").title = T("القايمة"); $("#menuBtn").setAttribute("aria-label", T("القايمة"));
@@ -677,25 +676,26 @@ document.addEventListener("click", e=>{
   if(b.dataset.share){ doShare(b.dataset.share); return; }
   if(b.id === "menuBtn"){ openDrawer(); return; }
   if(b.dataset.drsec){ const el = $("#dr-" + b.dataset.drsec); el.hidden = !el.hidden; b.classList.toggle("on", !el.hidden); return; }
-  if(b.dataset.drgo){ const g = b.dataset.drgo; closeDrawer(); setTimeout(()=>{ if(g==="alerts") openAlerts(); else if(g==="install") doInstall(); else go(g); }, 250); return; }
+  if(b.dataset.drgo){ const g = b.dataset.drgo; closeDrawer(); setTimeout(()=>{ if(g==="alerts") openAlerts(); else if(g==="install") doInstall(); else if(g==="fpanel"){ go("home"); setTimeout(()=>{ const f=$("#fpanel"); if(f){ f.open=true; f.scrollIntoView({behavior:"smooth",block:"start"}); } }, 80); } else go(g); }, 250); return; }
   if(b.hasAttribute("data-install")){ doInstall(); return; }
   if(b.hasAttribute("data-hideinstall")){ LS.set("hideInstall", true); render(); return; }
   if(b.dataset.tab){ go(b.dataset.tab); return; }
   if(b.dataset.go){ go(b.dataset.go); return; }
   if(b.dataset.fk){ const k = b.dataset.fk; state[k] = b.dataset.fv === "" ? null : b.dataset.fv; render(); return; }
-  if(b.dataset.picktag){ state.tag = b.dataset.picktag; if(tab==="filters"||tab==="home") tab = "ad"; render(); window.scrollTo(0,0); return; }
+  if(b.dataset.picktag){ state.tag = b.dataset.picktag; if(tab==="home") tab = "ad"; render(); window.scrollTo(0,0); return; }
   if(b.hasAttribute("data-reset")){ state.sector=state.place=state.platform=state.tag=null; state.q=""; $("#q").value=""; render(); return; }
   if(b.dataset.del){ const k = b.dataset.del, v = b.dataset.v; CUSTOM[k].list = CUSTOM[k].list.filter(z=>z!==v); LS.set(CUSTOM[k].key, CUSTOM[k].list); if(state[k]===v) state[k]=null; render(); return; }
   if(b.dataset.copy){ navigator.clipboard?.writeText(b.dataset.copy).then(()=>toast(T("اتنسخ ✓"))).catch(()=>toast(T("مقدرتش أنسخ"))); return; }
   if(b.dataset.done){ const k = b.dataset.done; done.has(k) ? done.delete(k) : done.add(k); LS.set("doneIdeas",[...done]); render(); return; }
 });
+document.addEventListener("toggle", e=>{ if(e.target && e.target.id==="fpanel") LS.set("fpanelClosed", !e.target.open); }, true);
 document.addEventListener("submit", e=>{
   const f = e.target.closest("form[data-add]"); if(!f) return; e.preventDefault();
   const k = f.dataset.add, inp = f.querySelector("input");
   let v = k==="tag" ? fixTag(inp.value) : inp.value.replace(/\s+/g," ").trim();
   if(!v || v.length>40) return;
   if(allOf(k).indexOf(v) < 0){ CUSTOM[k].list.push(v); LS.set(CUSTOM[k].key, CUSTOM[k].list); }
-  state[k] = v; if(tab==="filters"){ go("ad"); } else render(); toast("✓ " + v);
+  state[k] = v; render(); toast("✓ " + v);
 });
 let scanning = false;
 async function scan(){
@@ -714,7 +714,7 @@ $("#themeBtn").onclick = ()=>{
   toast(next === "dark" ? "🌙 " + T("الوضع الليلي") : "☀️ " + T("الوضع النهاري"));
 };
 $("#langBtn").onclick = ()=>{ LANG = LANG === "en" ? "ar" : "en"; LS.set("lang", LANG); applyLang(); render(); toast(LANG === "en" ? "English ✓" : "عربي ✓"); };
-let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt = setTimeout(()=>{ state.q = e.target.value; if(tab==="filters") tab = "ad"; render(); }, 150); });
+let qt; $("#q").addEventListener("input", e=>{ clearTimeout(qt); qt = setTimeout(()=>{ state.q = e.target.value; render(); }, 150); });
 function routeFromHash(){
   const [h, id] = location.hash.slice(1).split("/");
   if(id) pendingItem = decodeURIComponent(id);
