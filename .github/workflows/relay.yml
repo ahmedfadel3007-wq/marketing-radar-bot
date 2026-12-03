@@ -1,4 +1,4 @@
-name: "📡 Relay (ببلاش: الشيت ← ديسكورد/تليجرام + التطبيق)"
+name: "📡 Relay (ببلاش: الشيت ← ديسكورد + التطبيق)"
 
 on:
   schedule:
@@ -28,8 +28,7 @@ jobs:
           SHEET_ID: ${{ secrets.SHEET_ID }}
           APP_PASSWORD: ${{ secrets.APP_PASSWORD }}
           DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          # مفيش تليجرام هنا عن قصد: المهام المجدولة بتبعت لرضوى بنفسها (منع التكرار)
         run: python relay.py
       - name: Save app data
         if: always()

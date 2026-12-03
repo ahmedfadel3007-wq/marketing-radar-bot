@@ -1,6 +1,6 @@
 // Marketing radar PWA service worker. Bump VERSION whenever index.html data changes.
-const VERSION = "radar-v4";
-const SHELL = ["./", "index.html", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
+const VERSION = "radar-v10";
+const SHELL = ["./", "index.html", "reports.js", "manifest.webmanifest", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png", "icons/apple-touch-icon.png"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -25,6 +25,17 @@ self.addEventListener("fetch", (e) => {
         caches.open(VERSION).then((c) => c.put("index.html", copy));
         return res;
       }).catch(() => caches.match("index.html"))
+    );
+    return;
+  }
+
+  // التقارير المتشفّرة: النت الأول، وآخر نسخة لو مفيش نت.
+  if (url.origin === self.location.origin && url.pathname.endsWith("/data.json")) {
+    e.respondWith(
+      fetch(req).then((res) => {
+        if (res.ok) { const copy = res.clone(); caches.open(VERSION).then((c) => c.put("data.json", copy)); }
+        return res;
+      }).catch(() => caches.match("data.json"))
     );
     return;
   }

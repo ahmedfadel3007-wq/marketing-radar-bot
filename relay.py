@@ -96,6 +96,77 @@ def read_all():
     return data
 
 
+# ---------------------------------------------------------------- filtering
+# نفس القواعد في docs/reports.js
+_AR = "\u0621-\u0652"
+EGYPT = re.compile(
+    rf"(?:^|[^{_AR}])[وف]?(?:[بلك]?(?:ال)?|لل)مصر(?:ي|ية|يين|يات|يه|يا|ى)?(?![{_AR}])"
+    r"|القاهرة|[اإ]سكندرية|الجيزة|الساحل الشمالي|فرعون|فراعنة|egypt|\bcairo\b|\bEGP\b|\.eg(?![a-z0-9-])", re.I)
+JOBS = re.compile(r"طلبات?\s+(?:ال)?شغل|خمسات|mostaql|khamsat|\bbayt\b|مستقل\s+و|وظايف|وظائف", re.I)
+
+
+def is_egypt(s):
+    return bool(EGYPT.search(s) or EGYPT.search(urllib.parse.unquote(s)))
+
+
+# رضوى: فاشون، أكل ومشروبات، تصميم وباكدجينج بس
+_OUT = r"عقار|سيارة|سيارات|عربيات|بيوتي|بنوك|فينتك|تيليكوم|دهانات"
+OUT = re.compile(_OUT)
+OUT_TAG = re.compile(_OUT + r"|تعليم|ترفيه|حفلات|أبلكيشنز")
+# تقارير اتكتبت قبل 4 ديسمبر كانت لقارئ تاني: براندات برّه المجالات من غير ما يتقال مجالها
+OLD_UNTIL = "2026-12-04"
+OLD_DROP = re.compile(r"\b(?:Visa|Jotun|Parker|ORA)\b", re.ASCII)
+OLD_EDITS = [("/MINI", ""), ("وMINI ", ""), ("Bath & Body Works و", ""), (" + إعلانات تفاعلية لاختيار اللون", "")]
+
+
+def _tags(s):
+    return [t.strip() for t in re.split(r"[،,/]", s) if t.strip()]
+
+
+def in_scope(key, line, date):
+    """السطر بعد ما نشيل منه اللي برّه المجالات، أو فاضي لو كله برّه."""
+    if date < OLD_UNTIL:
+        for a, b in OLD_EDITS:
+            line = line.replace(a, b)
+        if OLD_DROP.search(line):
+            return ""
+    if key == "design":                                  # • التريند — المجالات — اللينك
+        p = line.split(" — ")
+        if len(p) >= 3:
+            if OUT.search(p[0]):
+                return ""
+            every = _tags(p[1])
+            kept = [t for t in every if not OUT_TAG.search(t)]
+            if not kept:
+                return ""
+            if len(kept) < len(every):
+                p[1] = "، ".join(kept)
+            return " — ".join(p)
+    if key == "ideas":                                   # • المجال: الفكرة
+        m = re.match(r"^(?:•\s*)?([^:]{1,30}):(.*)$", line)
+        if m:
+            return "" if all(OUT_TAG.search(t) for t in _tags(m[1])) or OUT.search(m[2]) else line
+    return "" if OUT.search(line) else line
+
+
+def clean_text(key, text, date):
+    kept = (l.strip() for l in (text or "").splitlines())
+    kept = (in_scope(key, l, date) for l in kept if l and not is_egypt(l) and not JOBS.search(l))
+    return "\n".join(l for l in kept if l)
+
+
+def sanitize(data):
+    """قبل أي إرسال أو تشفير: مفيش محتوى مصري ولا طلبات شغل، والتقارير في مجالات رضوى بس."""
+    out = {}
+    for tab, items in data.items():
+        if tab in ("daily", "weekly"):            # تقارير: نشيل السطر مش التقرير كله
+            out[tab] = [{k: (v if k in ("date", "week") else clean_text(k, v, x.get("date") or x.get("week", "")))
+                         for k, v in x.items() if k != "jobs"} for x in items]
+        else:
+            out[tab] = [x for x in items if not any(is_egypt(v) for v in x.values())]
+    return out
+
+
 def row_key(tab, item):
     raw = tab + "|" + "|".join(item.get(c, "") for c in KEY_COLS[tab])
     return hashlib.sha1(raw.encode("utf-8")).hexdigest()[:16]
@@ -210,7 +281,7 @@ def app_id(tab, item):
             return out
 
 
-DAILY_SECTIONS = [("jobs", "💼 طلبات شغل ديزاين"), ("design", "🎨 تريندات الديزاين والإعلانات"),
+DAILY_SECTIONS = [("design", "🎨 تريندات الديزاين والإعلانات"),
                   ("ideas", "💡 أفكار جاهزة للتصميم"), ("campaigns", "📣 الحملات والمنافسين"),
                   ("actions", "✅ الخطوات الجاية")]
 
@@ -381,7 +452,7 @@ def main():
     if not SHEET_ID:
         print("⚠️ مفيش SHEET_ID في GitHub Secrets — ضيفه عشان البوت يشتغل. مفيش حاجة اتعملت.")
         return
-    data = read_all()
+    data = sanitize(read_all())
     state = load_state()
     all_keys = [row_key(t, x) for t in KEY_COLS for x in data.get(t, [])]
 

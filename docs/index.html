@@ -194,21 +194,54 @@ pre.lines{white-space:pre-wrap;font:inherit;margin:6px 0;line-height:1.8;font-si
 .rep-row:hover{outline:1px solid var(--brand)}
 .rep-row small{display:block;font-size:11.5px;color:var(--brand);font-weight:700}
 .rep-row span{display:block;font-size:13.5px;line-height:1.6;unicode-bidi:plaintext;text-align:start;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#printArea{display:none}
+/* خانة التقارير */
+.rep-lock{max-width:340px;margin:30px auto;display:flex;flex-direction:column;gap:12px}
+.rep-icon{font-size:42px}
+.rep-err{color:var(--red)}
+.rep-lock input{padding:12px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;text-align:center}
+.rep-lock .act{justify-content:center}
+main .rep-row{border:1px solid var(--line);box-shadow:var(--shadow);padding:12px 14px;margin-bottom:8px}
+main .rep-row small{font-size:12.5px;margin-bottom:2px}
+main .rep-row span{font-size:14.5px;white-space:normal;unicode-bidi:normal}
+body.reading{overflow:hidden}
+#reader{position:fixed;inset:0;z-index:30;overflow:auto;background:var(--bg);padding-bottom:env(safe-area-inset-bottom)}
+.r-bar{position:sticky;top:0;display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 14px 10px}
+.r-bar .small-btn{padding:9px 14px;font-size:14px}
+.r-bar span{font-size:12px;color:var(--muted)}
+.paper{max-width:800px;margin:14px auto;background:#fff;color:#141826;padding:22px 18px;box-shadow:0 2px 14px rgba(16,24,40,.12);line-height:1.85;font-size:14.5px;text-align:start;overflow-wrap:anywhere}
+.paper .p-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid #4f46e5;padding-bottom:10px;margin-bottom:14px}
+.paper .p-head img{width:42px;height:42px;border-radius:10px}
+.paper .p-head b{display:block;font-size:18px}
+.paper .p-head span{display:block;font-size:13px;color:#555}
+.paper h1{font-size:18px;line-height:1.6;margin:6px 0 10px}
+.paper h2{font-size:15.5px;margin:16px 0 4px;color:#3730a3}
+.paper h3{font-size:15px;margin:0 0 8px}
+.paper ul,.paper ol{margin:4px 0;padding-inline-start:22px}
+.paper li{margin-bottom:4px}
+.paper a{color:#4f46e5;text-decoration:none;font-weight:600;white-space:nowrap}
+.paper .p-note{color:#555;font-size:13px}
+.paper .p-day{border-top:2px solid #e6e8ef;margin-top:24px;padding-top:12px}
 @media print{
   @page{margin:14mm}
-  body{background:#fff!important;padding:0!important;color:#000}
-  body>*:not(#printArea){display:none!important}
-  #printArea{display:block!important;color:#000;font-size:11.5pt;line-height:1.75}
-  #printArea .p-head{display:flex;align-items:center;gap:10px;border-bottom:2px solid #4f46e5;padding-bottom:8px;margin-bottom:12px}
-  #printArea .p-head img{width:40px;height:40px;border-radius:9px}
-  #printArea .p-head b{display:block;font-size:14pt}
-  #printArea .p-head span{display:block;font-size:10pt;color:#555}
-  #printArea h1{font-size:15pt;margin:4px 0 10px}
-  #printArea h2{font-size:12.5pt;margin:14px 0 4px;color:#3730a3;break-after:avoid}
-  #printArea .p-sec{white-space:pre-wrap;unicode-bidi:plaintext;overflow-wrap:anywhere;break-inside:auto}
-  #printArea .p-foot{margin-top:18px;border-top:1px solid #ccc;padding-top:6px;font-size:9pt;color:#666;direction:ltr;text-align:center}
+  :root,:root[data-theme="dark"]{color-scheme:light!important}
+  html,body{background:#fff!important}
+  body.reading{overflow:visible!important;padding:0!important;min-height:0}
+  body.reading>*:not(#reader){display:none!important}
+  body.reading #reader{position:static;overflow:visible;background:#fff;padding:0}
+  .r-bar{display:none!important}
+  .paper{max-width:none;margin:0;padding:0;box-shadow:none;font-size:11.5pt}
+  .paper h1,.paper h2,.paper h3{break-after:avoid}
+  .paper li{break-inside:avoid}
+  .paper .p-day{break-before:page;border-top:0;margin-top:0;padding-top:0}
 }
+.week{margin-bottom:12px}
+.week>summary{cursor:pointer;list-style:none;background:var(--brand-soft);color:var(--text);border-radius:14px;padding:12px 14px;margin-bottom:8px;line-height:1.7}
+.week>summary::-webkit-details-marker{display:none}
+.week>summary b{display:block;font-size:14.5px}
+.week>summary small{color:var(--muted);font-size:12.5px}
+.week>summary::before{content:"＋";float:inline-end;color:var(--brand);font-weight:700}
+.week[open]>summary::before{content:"－"}
+.week-pdf{display:block;width:100%;padding:10px;font-size:13.5px;color:var(--brand);font-weight:700}
 .dr-item.danger{color:var(--red)}
 /* ظبط الموبايل */
 html{-webkit-text-size-adjust:100%}
@@ -304,15 +337,14 @@ var D = [
 {tg:["#Gulfood","#Gulfood2026","#Exhibition"],pf:[],d:"02-12",t:"tr",s:"أكل ومشروبات",p:"الإمارات",src:"PotatoPro",ti:"Gulfood 2026 بيسجّل رقم قياسي: 8,500+ عارض و300 ألف زائر على موقعين",sm:"المعرض اتعمل من 26 لـ30 يناير 2026 في DWTC والمركز الجديد Dubai Exhibition Centre في Expo City، ومساحة 280 ألف متر مربع اتباعت كلها. 195+ دولة و1.5 مليون منتج، والمنظمين بيقولوا إن صفقات Big Deal Hub وصلت 168 مليار درهم (رقم من المنظم). دول جديدة شاركت لأول مرة زي كازاخستان وغانا والسويد.",im:"متوسطة",l:"https://www.potatopro.com/news/2026/gulfood-2026-sets-global-trade-record-across-two-mega-venues-aed-168-billion-deals",i:null},
 {tg:["#Gulfood","#Gulfood2026","#FoodTrends","#FunctionalDrinks"],pf:[],d:"01-28",t:"tr",s:"أكل ومشروبات",p:"الإمارات",src:"The National",ti:"8 تريندات أكل ظهرت في Gulfood 2026: سناكس بروتين وألياف، ومشروبات وظيفية، ومشروم",sm:"أبرز الاتجاهات: yerba mate كبديل كافيين، ومشروبات «Beverages with benefits» (مشروم، كومبوتشا، شاي مثلج بالبروبيوتيك)، وسناكس بـ30 جرام بروتين و15 جرام ألياف لكل 100 جرام، ومنتجات فليكسيتاريان (حوالي 41% من مستهلكي الخليج حسب Redseer 2024)، ورجوع للطبيعي وأقل مواد مصنّعة. والتقرير بيقول إن موضة «شوكولاتة دبي» بتخفت.",im:"عالية",l:"https://www.thenationalnews.com/lifestyle/food/2026/01/28/gulfood-2026-biggest-food-trends/",i:"باكدج/كي فيجوال لمنتج صحي (سناكس بروتين وألياف أو مشروب وظيفي) بتايبوجرافي بسيط بيبرز رقم واحد كبير (زي 30g protein) وأيقونات مكونات طبيعية."},
 {tg:["#Gulfood","#GulfoodStartups","#FoodTech"],pf:[],d:"01-20",t:"tr",s:"أكل ومشروبات",p:"الإمارات",src:"Entrepreneur ME",ti:"Gulfood Startups: منصة جديدة لشركات الفود تك وجايزة 135 ألف دولار",sm:"المنصة بتساعد شركات الفود تك تتوسع عالمياً من دبي، فيها 250+ خبير ومواضيع زي البروتينات الجديدة والتخمير الدقيق والبلانت بيسد، ومسابقة World Agri-FoodTech Startup Challenge بجايزة 135 ألف دولار.",im:"منخفضة",l:"https://mena.entrepreneur.com/business-news/gulfood-2026-launches-gulfood-startups-to-support-next-gen-foodtech-innovation",i:null},
-{tg:["#Gulfood","#Gulfood2026","#EgyptPavilion"],pf:[],d:"01-26",t:"tr",s:"أكل ومشروبات",p:"الإمارات",src:"أموال الغد",ti:"175 شركة مصرية في Gulfood 2026، منها 164 في الجناح المصري",sm:"الجناح المصري كان حوالي 1,700 متر مربع بتنظيم المجلس التصديري، وباقي الشركات شاركت بأجنحة منفصلة بديكور مخصص. المشاركة المصرية في المعرض سنوية وجزء من استراتيجية التصدير.",im:"متوسطة",l:"https://amwalalghad.com/2026/01/26/%D8%A8%D9%85%D8%B4%D8%A7%D8%B1%D9%83%D8%A9-175-%D8%B4%D8%B1%D9%83%D8%A9-%D9%85%D8%B5%D8%B1%D9%8A%D8%A9-%D8%A7%D9%86%D8%B7%D9%84%D8%A7%D9%82-%D8%A7%D9%84%D9%86%D8%B3%D8%AE%D8%A9-%D8%A7%D9%84%D9%80-31/",i:"لو عميلك مصدّر أكل: صمّم بروفايل تعريفي وكتالوج ورول أب بهوية موحدة لجناحه قبل مارس 2027، وجهّز باكدج بنسخة عربي/إنجليزي للمشترين الأجانب."},
 {tg:["#Packaging","#FoodDesign","#HandPainted"],pf:[],d:"12-02",t:"ad",s:"أكل ومشروبات",p:"أمريكا",src:"The Dieline",ti:"FOND تنزّل شيبسي بدهن البقر بباكدجينج بستايل كتب الحواديت",sm:"أكياس كريمي مات بإطار مسنن من أغصان وورد مرسوم بإيد بيتغير مع كل نكهة، وخط سكريبت رومانسي بدل لغة اللحوم المعتادة. تصميم Helms Workshop.",im:"متوسطة",l:"https://thedieline.com/fonds-potato-chips-get-a-storybook-ending/",i:"اعمل باكدج سناكس لعميل أكل بإطار مسنن وورد مرسوم بإيد بلون مختلف لكل نكهة على خلفية كريمي."},
 {tg:["#OOH"],pf:[],d:"12-02",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"INSITE OOH",ti:"Plein Soleil تطلّع «الطبيعة من المزرعة» بباليتة أزرق",sm:"أزرق منعش ومنتج ضخم قريب (ساندوتش توست وجبنة) ورسالة عربي/إنجليزي. عنصر منتج كبير على لون واحد بيتفهم في ثانية.",im:"منخفضة",l:"https://insiteooh.com/article/14884-plein-soleil-takes-natural-goodness-from-farm-to-uae-highways",i:"بوست لمنتج غذائي بخلفية لون واحد وعنصر منتج ضخم ورسالة قصيرة ثنائية اللغة."},
 {tg:["#Collab","#KFC","#Dune3"],pf:[],d:"12-02",t:"ad",s:"أكل ومشروبات",p:"أمريكا",src:"Creative Bloq",ti:"KFC × Dune 3: الكولونيل يتحوّل لشخصية من الـFremen",sm:"بوستر سينمائي بعيون زرقا بتنوّر وتركيب في لوس أنجلوس فيه فرع فوقه دودة رمل عملاقة. البراند استعار عالم الفيلم كله مع الحفاظ على شخصيته.",im:"عالية",l:"https://www.creativebloq.com/news/the-epic-kfc-dune-3-campaign-spices-up-tired-brand-collaborations",i:"بوستر كولاب خيالي لعميل أكل: ماسكوت البراند بلبس عالم فيلم أو لعبة وإضاءة درامية وعنصر المنتج."},
-{tg:["#Packaging","#HandLettering"],pf:[],d:"12-02",t:"ad",s:"أكل ومشروبات",p:"أمريكا",src:"The Dieline",ti:"Wedge تصمم باكدجينج Ojalá بحروف مرسومة زي لافتات الشوارع",sm:"مستوحى من لافتات المكسيك المرسومة بإيد: ألوان فاقعة ورسومات منتجات على خلفيات متباينة، فبيطلع شكل حرفي مختلف عن باكدجينج الفود المعتاد.",im:"متوسطة",l:"https://thedieline.com/wedges-packaging-design-for-ojala-screams-viva-rotulos/",i:"باكدج وصور سوشيال لعميل أكل مصري بخط عربي مرسوم يدوي زي لافتات المحلات القديمة وألوان فاقعة."},
+{tg:["#Packaging","#HandLettering"],pf:[],d:"12-02",t:"ad",s:"أكل ومشروبات",p:"أمريكا",src:"The Dieline",ti:"Wedge تصمم باكدجينج Ojalá بحروف مرسومة زي لافتات الشوارع",sm:"مستوحى من لافتات المكسيك المرسومة بإيد: ألوان فاقعة ورسومات منتجات على خلفيات متباينة، فبيطلع شكل حرفي مختلف عن باكدجينج الفود المعتاد.",im:"متوسطة",l:"https://thedieline.com/wedges-packaging-design-for-ojala-screams-viva-rotulos/",i:"باكدج وصور سوشيال لعميل أكل بخط عربي مرسوم يدوي زي لافتات المحلات القديمة وألوان فاقعة."},
 {tg:["#HumanMade","#AIslop","#Trends2027"],pf:[],d:"12-02",t:"tr",s:"تصميم وباكدجينج",p:"عالمي",src:"Creative Bloq",ti:"«Slopaganda» كلمة السنة عند Oxford وبراندات بترد بإعلانات ضد الـAI",sm:"إعلانات الـAI الرخيصة (خصوصاً صور الأكل) بقت معروفة باسم slop، وبراندات زي Polaroid وThe Economist بترد بشغل بشري واضح. ده هيأثر على اللي العملاء هيطلبوه في 2027.",im:"عالية",l:"https://www.creativebloq.com/news/slopaganda-oxfords-word-of-the-year-puts-a-name-on-2026s-shocking-ai-advertising-trend",i:"قدّم لعملائك باكدج «Human-made»: تصوير حقيقي ورسم يدوي وتايبوجرافي مخصص بدل صور الـAI الجاهزة."},
 {tg:[],pf:[],d:"12-02",t:"tr",s:"تصميم وباكدجينج",p:"عالمي",src:"Creative Bloq",ti:"Bethesda تطلق لوجو أنيميشن ريترو بحروف نيون حمرا",sm:"خط سانس صناعي بحروف حمرا نيون وأنيميشن بيفتح الحروف تدريجي مع وميض خفيف. الحنين للماضي مع حركة بسيطة بيخلق لوجو يتحب.",im:"متوسطة",l:"https://www.creativebloq.com/news/bethesdas-drool-worthy-logo-animation-wins-the-heart-of-retro-gamers",i:null},
 {tg:["#PantoneAquaSplash","#Packaging","#Trends2027"],pf:[],d:"12-02",t:"tr",s:"تصميم وباكدجينج",p:"عالمي",src:"The Dieline / Pantone",ti:"Pantone تختار Aqua Splash لون 2027 وDieline تعرض 30 باكدج بنفس الدرجات",sm:"مزيج بين الأزرق والأخضر المائي، ظاهر في باكدجات بخامات لامعة وموتيفات هادية. متباين كويس مع الأصفر والأحمر.",im:"عالية",l:"https://thedieline.com/pantone-color-of-the-year-2027-aqua-splash-packaging/",i:"باليتة Aqua Splash (تيركواز + سي فوم + لمسة أصفر أو أحمر) على موك أب باكدجينج لعميل مشروبات أو بيوتي."},
-{tg:["#Collab","#Zara","#HolidayGifts"],pf:[],d:"12-01",t:"ad",s:"فاشون",p:"عالمي",src:"GSM Global News",ti:"زارا تطلق كولكشن كولاب مع البراند الياباني kolor يوم 3 ديسمبر",sm:"كولكشن حريمي ورجالي وأطفال على Zara.com وفروع مختارة. زارا بتكمّل استراتيجية كولابات المصممين لرفع قيمة البراند وقت الهدايا.",im:"متوسطة",l:"https://gsmglobalnews.com/article/d20261129-sub8429-kolorzara1.html",i:"اقترح كولاب كابسول محدود مع مصمم أو فنان مصري قبل رمضان بزاوية «قطعة مش هتتكرر» بدل الخصومات."},
+{tg:["#Collab","#Zara","#HolidayGifts"],pf:[],d:"12-01",t:"ad",s:"فاشون",p:"عالمي",src:"GSM Global News",ti:"زارا تطلق كولكشن كولاب مع البراند الياباني kolor يوم 3 ديسمبر",sm:"كولكشن حريمي ورجالي وأطفال على Zara.com وفروع مختارة. زارا بتكمّل استراتيجية كولابات المصممين لرفع قيمة البراند وقت الهدايا.",im:"متوسطة",l:"https://gsmglobalnews.com/article/d20261129-sub8429-kolorzara1.html",i:"اقترح كولاب كابسول محدود مع مصمم أو فنان قبل رمضان بزاوية «قطعة مش هتتكرر» بدل الخصومات."},
 {tg:["#Zara","#HM","#Premium"],pf:[],d:"12-01",t:"ad",s:"فاشون",p:"أوروبا",src:"Matrix News عن AD.nl",ti:"H&M وزارا بيضيفوا قطع غالية (جاكيت جلد بـ699 يورو) عشان يرفعوا صورة البراند",sm:"الاتنين بينزّلوا قطع سعرها أعلى بكتير من المعتاد. الهدف تحسين الإحساس بقيمة البراند، والمنافسة بتتنقل من السعر للصورة والجودة.",im:"متوسطة",l:"https://web.matrixnews.in/news/4bja54shgvepw/h-and-m-and-zara-use-high-priced-items-to-elevate-their-brands",i:"اعمل خط «بريميوم» صغير (2-3 قطع) وصوّره ككامبين منفصل بإضاءة وستايلنج أفخم، واستخدمه كواجهة للبراند."},
 {tg:["#TikTokTrends","#OutfitReveal","#YearRecap"],pf:["TikTok"],d:"12-01",t:"tr",s:"فاشون",p:"عالمي",src:"New Engen",ti:"تريندات تيك توك ديسمبر 2026: Outfit Reveal ومشية الرانواي وريكاب السنة",sm:"فورمات تنفع للفاشون مباشرة: Outfit Reveal على «Housewife»، ومشية رانواي على «Angel of My Dreams»، و«A Random Day In...» لريكاب السنة.",im:"متوسطة",l:"https://newengen.com/insights/tiktok-trends/",i:"ريل Outfit Reveal على صوت «Housewife» بـ3 لوكات من الكولكشن الشتوي، وريكاب «سنة البراند في 30 ثانية» قبل 31 ديسمبر."},
 {tg:["#ReelsTrends","#YearRecap","#HolidayGifts"],pf:["Instagram"],d:"12-01",t:"tr",s:"فاشون",p:"عالمي",src:"New Engen",ti:"تريندات ريلز إنستجرام ديسمبر: «Dear Santa, I'm a size» وشجرة بالمنتجات",sm:"«Dear Santa, I'm a size...»، وشجرة كريسماس متزينة بصور المنتجات، وريكاب السنة شهر بشهر، وفتح ورق الهدايا لكشف منتج جديد.",im:"متوسطة",l:"https://newengen.com/insights/instagram-trends/",i:"ريل «Dear Santa, I'm a size…» بنهاية مضحكة، وبوست «شجرة رأس السنة» متزينة بأكتر 6 قطع مبيعاً. استخدم أوريجينال أوديو لو الصوت المرخص مش متاح للبيزنس."},
@@ -320,16 +352,14 @@ var D = [
 {tg:["#ShortVideo","#YearRecap"],pf:["TikTok","Instagram","YouTube"],d:"12-01",t:"tr",s:"فاشون",p:"عالمي",src:"Startups.co.uk",ti:"6 تريندات فيديو قصير لديسمبر: ريكاب الكاميرا رول وجملة دروسكي عن الدفع بالسعر الكامل",sm:"ريكاب السنة من الكاميرا رول، وصوت من اسكتش بيتريق على الدفع بالسعر الكامل (مرتبط بموسم الخصومات)، وريمكس كلوب لـDeck the Halls.",im:"منخفضة",l:"https://startups.co.uk/news/social-media-trends-december-2026/",i:"ريل كوميدي على صوت دروسكي: «لما صاحبك يقولك اشتريتها بالسعر الكامل» وبعدها كاتلوج عروض آخر السنة بسعر قبل وبعد الخصم واضح."},
 {tg:["#TikTokShop","#BlackFriday","#LiveShopping"],pf:["TikTok"],d:"12-01",t:"tr",s:"فاشون",p:"أمريكا",src:"Modern Retail",ti:"تيك توك شوب في الويك إند: البيوتي في الصدارة وFashionphile مبيعاتها 3 أضعاف",sm:"اللايف والمتجر جوه السوشيال بقى قناة بيع للفاشون كمان مش للبيوتي بس. Fashionphile زادت مبيعاتها حوالي 283% يوم البلاك فرايداي.",im:"منخفضة",l:"https://www.modernretail.co/marketing/tiktok-shop-shines-during-the-black-friday-weekend/",i:"لايف شوبنج لمدة ساعة في الويك إند الجاي بعروض محدودة الوقت، وقيس المبيعات مقارنة بيوم عادي."},
 {tg:["#TikTokShop","#LiveShopping"],pf:["TikTok","Instagram"],d:"12-01",t:"tr",s:"فاشون",p:"أوروبا",src:"scommerce / Retail Gazette",ti:"تيك توك شوب بينقل اللايف شوبنج لمحل حقيقي في أكسفورد ستريت",sm:"6 براندات إلكترونيات بيعملوا لايف من جوه المحل ويشتري الزوار بمسح QR. 32% من مشاهدي اللايف في بريطانيا اشتروا من محل بعدها. الفكرة تنفع للفاشون.",im:"منخفضة",l:"https://www.scommerce.com/tiktok-shop-oxford-street-2/",i:"لايف ساعة من جوه الفرع على إنستجرام/تيك توك (تجربة مقاسات ولوكات) مع QR على الرفوف بيودّي لصفحة المنتج."},
-{tg:["#Packaging","#LocalArtists","#UAE"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"Campaign ME",ti:"Drinkit بتحط أعمال 3 فنانات إماراتيات على الباكدجينج في «Proud to Grow in the UAE»",sm:"إليستريشن مستوحى من التراث المحلي بقى هوية حملة كاملة: أكواب وباكدجينج وشاشات فروع وأبلكيشن وميرش ومنيو بمكونات محلية.",im:"عالية",l:"https://campaignme.com/drinkits-celebrates-local-artists-and-homegrown-brands-in-proud-to-grow-in-the-uae-campaign/",i:"موك أب كوب قهوة وكيس باكدجينج بإليستريشن من موتيفات مصرية (خيامية/نحاس/فوانيس) لعميل كافيه."},
+{tg:["#Packaging","#LocalArtists","#UAE"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"Campaign ME",ti:"Drinkit بتحط أعمال 3 فنانات إماراتيات على الباكدجينج في «Proud to Grow in the UAE»",sm:"إليستريشن مستوحى من التراث المحلي بقى هوية حملة كاملة: أكواب وباكدجينج وشاشات فروع وأبلكيشن وميرش ومنيو بمكونات محلية.",im:"عالية",l:"https://campaignme.com/drinkits-celebrates-local-artists-and-homegrown-brands-in-proud-to-grow-in-the-uae-campaign/",i:null},
 {tg:["#HumanMade","#HolidayAds","#CocaCola"],pf:[],d:"12-01",t:"tr",s:"أكل ومشروبات",p:"عالمي",src:"Inc.",ti:"كوكاكولا ترجع للإعلان المتصوّر بممثلين حقيقيين بعد سنتين من إعلانات الـAI",sm:"إعلان أعياد «Enjoy Joy» بدون أي generative AI: لايف أكشن ومنتج ظاهر طول الوقت. بيأكد تريند «الحِرفة الإنسانية» عند براندات كبيرة كرد فعل على زحمة محتوى الـAI.",im:"عالية",l:"https://inc.com/annabel-burba/coca-cola-holiday-ad-enjoy-joy-human-made-no-ai/91443939",i:"كي فيجوال معمول من تصوير حقيقي ولمسات يدوية (خط يد، ملمس ورق) بدل صور الـAI، وخلّيها نقطة بيع: «Human-made»."},
 {tg:["#BlackFriday","#talabat"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"قطر",src:"Campaign ME",ti:"طلبات قطر بتحوّل البلاك فرايداي لـ«Orange Friday» بشنط دليفري عملاقة",sm:"إيجنسي MASH Global بدّلت الأسود بالبرتقالي بتاع البراند مع شنط توصيل ضخمة كأوت دور. لون واحد قوي بيخلي البراند يملك الموسم وسط زحمة الخصومات.",im:"عالية",l:"https://campaignme.com/talabat-qatar-orange-friday-campaign-mash-global/",i:"بوست وستوري «Color Friday» بلون البراند بس بدل الأسود، مع موك أب لمنتج أو شنطة بحجم مبالغ فيه."},
-{tg:["#UAE55","#LimitedEdition","#CocaCola"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"Campaign ME",ti:"كوكاكولا الإمارات: كانز ليميتد إديشن لعيد الاتحاد الـ55",sm:"الكانز فاضلة بالأحمر بس الشريطة المعروفة متلوّنة بألوان العلم وكأنها بترفرف، وجملة عربي «عزنا يوحّدنا». دمج عنصر هوية أساسي مع رمز المناسبة من غير ما يتبوّظ اللوجو.",im:"عالية",l:"https://campaignme.com/coca-cola-uae-55th-eid-al-etihad-campaign/",i:"موك أب كانز ليميتد إديشن لمناسبة مصرية (رمضان أو 6 أكتوبر) بتلوين عنصر من هوية البراند بألوان المناسبة وجملة عربي قصيرة."},
-{tg:["#OOH","#KFC"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"مصر",src:"INSITE OOH",ti:"كي إف سي مصر بتغطي القاهرة بلوحات وجبة بـ139 جنيه",sm:"خلفية غامقة بتبرز الفراخ الدهبي، والسعر رقم أبيض كبير جوه دايرة حمرا في النص، وجملة بالعامية وبوكس «اطلب الآن». السعر هو البطل والرسالة بتتقري في ثانية.",im:"متوسطة",l:"https://insiteooh.com/article/14880-kfc-makes-a-bigger-meal-out-of-egp-139-across-cairo",i:"لوحة/بوست «سعر في دايرة» لعميل أكل: خلفية غامقة وصورة منتج قريبة وسعر أبيض كبير وسطر عامية قصير."},
-{tg:["#GEM","#LimitedEdition","#OOH"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"مصر",src:"INSITE OOH",ti:"شويبس بتحتفل بـ7000 سنة حضارة مصرية بلوحات وكانز بموتيفات فرعونية",sm:"بالتعاون مع المتحف المصري الكبير: لوحة صفرا بخط عربي أسود بولد وأخرى فحمي بإضاءة دافية، والكانز بتلبس عنخ وجعران ولوتس بأسود وذهبي. التراث اتدمج في العلبة من غير ما يبوّظ ألوان البراند.",im:"عالية",l:"https://insiteooh.com/article/14858-schweppes-raises-a-glass-to-7000-years-of-egyptian-heritage",i:"موك أب كانز ليميتد إديشن بموتيفات مصرية (عنخ/لوتس/جعران) بأسود وذهبي لعميل مشروبات."},
+{tg:["#UAE55","#LimitedEdition","#CocaCola"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"Campaign ME",ti:"كوكاكولا الإمارات: كانز ليميتد إديشن لعيد الاتحاد الـ55",sm:"الكانز فاضلة بالأحمر بس الشريطة المعروفة متلوّنة بألوان العلم وكأنها بترفرف، وجملة عربي «عزنا يوحّدنا». دمج عنصر هوية أساسي مع رمز المناسبة من غير ما يتبوّظ اللوجو.",im:"عالية",l:"https://campaignme.com/coca-cola-uae-55th-eid-al-etihad-campaign/",i:null},
 {tg:["#OOH","#IceCream"],pf:[],d:"12-01",t:"ad",s:"أكل ومشروبات",p:"الإمارات",src:"INSITE OOH",ti:"MiniMax تدخل سوق الآيس كريم بلوحات «Mini is the new Max»",sm:"خلفية تيركواز وباكو شوكولاتة ضخم في النص وسواش بنفسجي وأظافر وردي فاقع. اللعب بالمقاس وألوان الباستيل المتضادة بيخلي الصورة مرحة وسهلة التذكر.",im:"متوسطة",l:"https://insiteooh.com/article/14881-minimax-makes-a-big-debut-for-mini-ice-cream-on-dubais-roads",i:"بوست سناكس/آيس كريم بخلفية تيركواز وعنصر منتج ضخم وباستيل متضاد وسلوجان ثنائي اللغة."},
 {tg:["#PinterestAI","#HolidayShopping"],pf:["Pinterest"],d:"12-01",t:"pl",s:"فاشون",p:"أمريكا",src:"Retail Dive",ti:"بنترست يضيف أدوات AI للأعياد: مقارنة المنتجات وتنبيهات نزول السعر",sm:"Compare بتعرض المنتجات جنب بعض بالسعر والتوفر، وWishlists بتبعت تنبيه لما السعر ينزل. لسه في أمريكا وكندا بس.",im:"منخفضة",l:"https://www.retaildive.com/news/pinterest-ai-tools-holidays-wishlists-product-comparison-deals/875655/",i:"اتأكد إن الكتالوج متربط ببنترست بأسعار وتوفر محدّثين عشان المنتجات تظهر في المقارنة لما الميزة تتوسع."},
-{tg:["#ThreadsCommunities"],pf:["Threads"],d:"12-01",t:"pl",s:"فاشون",p:"عالمي",src:"TechCrunch",ti:"ثريدز يسمح للمستخدمين يقترحوا مجتمعات جديدة ويصوّتوا عليها",sm:"التحديث نزل 1 ديسمبر، والتطبيق عدّى 500 مليون مستخدم شهرياً. فرصة لبراندات الفاشون تتواجد في مجتمعات اهتمام (ستايل، ستريت وير، مودست فاشن).",im:"متوسطة",l:"https://techcrunch.com/2026/12/01/threads-now-lets-users-propose-and-vote-on-new-communities-adds-recommendations/",i:"اشترك من حساب البراند في مجتمعات الفاشون/الستايل وشارك بنصايح تنسيق مش إعلانات، واقترح مجتمع مصري لو مفيش."},
-{tg:["#HolidayAds","#TikTokLive"],pf:["TikTok"],d:"12-01",t:"tr",s:"فاشون",p:"عالمي",src:"Social Media Today",ti:"تيك توك يبث حفلة ماريا كاري لايف ويطلق تجربة الكريسماس جوه التطبيق",sm:"الأغنية عليها حوالي 108 مليون فيديو، والبث برعاية Colgate. مثال على رعاية البراندات لأحداث لايف كبيرة جوه المنصة.",im:"منخفضة",l:"https://www.socialmediatoday.com/news/tiktok-kicks-off-the-holidays-with-mariah-carey-livestream/875930/",i:"استغل الصوت في محتوى «أفكار هدايا رأس السنة»، والجمهور في مصر بيتفاعل أكتر مع زاوية رأس السنة."},
+{tg:["#ThreadsCommunities"],pf:["Threads"],d:"12-01",t:"pl",s:"فاشون",p:"عالمي",src:"TechCrunch",ti:"ثريدز يسمح للمستخدمين يقترحوا مجتمعات جديدة ويصوّتوا عليها",sm:"التحديث نزل 1 ديسمبر، والتطبيق عدّى 500 مليون مستخدم شهرياً. فرصة لبراندات الفاشون تتواجد في مجتمعات اهتمام (ستايل، ستريت وير، مودست فاشن).",im:"متوسطة",l:"https://techcrunch.com/2026/12/01/threads-now-lets-users-propose-and-vote-on-new-communities-adds-recommendations/",i:"اشترك من حساب البراند في مجتمعات الفاشون/الستايل وشارك بنصايح تنسيق مش إعلانات."},
+{tg:["#HolidayAds","#TikTokLive"],pf:["TikTok"],d:"12-01",t:"tr",s:"فاشون",p:"عالمي",src:"Social Media Today",ti:"تيك توك يبث حفلة ماريا كاري لايف ويطلق تجربة الكريسماس جوه التطبيق",sm:"الأغنية عليها حوالي 108 مليون فيديو، والبث برعاية Colgate. مثال على رعاية البراندات لأحداث لايف كبيرة جوه المنصة.",im:"منخفضة",l:"https://www.socialmediatoday.com/news/tiktok-kicks-off-the-holidays-with-mariah-carey-livestream/875930/",i:"استغل الصوت في محتوى «أفكار هدايا رأس السنة»."},
 {tg:[],pf:[],d:"11-30",t:"tr",s:"فاشون",p:"عالمي",src:"Glossy",ti:"براندات الفاشون بترجع للأنيميشن المرسوم باليد في حملات الأعياد",sm:"رد فعل على انتشار محتوى الذكاء الاصطناعي اللي بقى يمثل تقريباً 30-50% من محتوى السوشيال.",im:"عالية",l:"https://glossy.co/fashion/fashion-briefing-as-ai-content-takes-over-brands-embrace-hand-drawn-animation-for-holiday",i:null},
 {tg:["#AW26","#Collab"],pf:[],d:"11-30",t:"ad",s:"فاشون",p:"أوروبا",src:"Dazed",ti:"Trashy Clothing تطلق حملة AW26 مع ميا خليفة",sm:"البراند الفلسطيني بيعتمد على وجوه مثيرة للجدل لصناعة ضجة على السوشيال.",im:"متوسطة",l:"https://www.dazeddigital.com/fashion/article/71353/1/mia-khalifa-trashy-clothing-fashion-news-alaia-celine-gta-6-nike",i:null},
 {tg:["#Instagram","#CreatorCollab"],pf:["Instagram"],d:"11-30",t:"pl",s:"فاشون",p:"عالمي",src:"Metricool",ti:"إنستجرام يسمح بإضافة البوستات اللي متعملك فيها تاج على جريد البروفايل",sm:"أكتر من كرييتور يقدروا يعرضوا نفس المحتوى على بروفايلاتهم؛ مفيد لحملات الكولاب والإنفلونسرز في الفاشون.",im:"عالية",l:"https://metricool.com/instagram-news/",i:null},
@@ -342,6 +372,7 @@ const TABS = [
   {id:"ad",      icon:"📣", label:"الإعلانات"},
   {id:"tr",      icon:"📈", label:"التريندات"},
   {id:"ix",      icon:"💡", label:"الأفكار"},
+  {id:"reports", icon:"📄", label:"التقارير"},
 ];
 const TAB_TITLE = {ad:"الإعلانات والحملات", tr:"التريندات وتحديثات المنصات", ix:"أفكار جاهزة للتنفيذ"};
 /* ---------- اللغة: عربي / English (الواجهة بس، المحتوى عربي) ---------- */
@@ -552,7 +583,7 @@ function render(){
     const cur = pick(tab).length;
     if(!cur){ for(const x of ["ad","tr","ix"]) if(pick(x).length){ tab = x; renderNav(); break; } }
   }
-  html += tab==="home" ? renderHome() : renderList(tab);
+  html += tab==="home" ? renderHome() : tab==="reports" ? (window.renderReports ? renderReports() : "") : renderList(tab);
   $("#main").innerHTML = html;
   focusPending();
 }
@@ -727,5 +758,6 @@ if(!TABS.some(t=>t.id===tab)) tab = "home";
 applyLang(); render();
 if("serviceWorker" in navigator){ window.addEventListener("load", ()=>navigator.serviceWorker.register("sw.js").catch(()=>{})); }
 </script>
+<script src="reports.js"></script>
 </body>
 </html>
